@@ -1,0 +1,24 @@
+# Datos — no subir los 22GB
+CSV-01-12.zip
+CSV-01-12/
+01-12/
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv/
+venv/
+
+# Notebooks (opcional, si no quieres subir outputs pesados)
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
