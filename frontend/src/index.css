@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-primary: #3b82f6;
+  --color-accent: #8b5cf6;
+}
+
+@layer base {
+  body {
+    @apply bg-[#030712] text-slate-100 antialiased overflow-x-hidden;
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    /* Fondo con textura sutil */
+    background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, transparent 70%),
+                      radial-gradient(circle at 100% 100%, #172554 0%, transparent 50%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+.glass-panel {
+  @apply bg-slate-900/40 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Animación de escaneo para las tarjetas */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+.animate-scanline {
+  animation: scanline 3s linear infinite;
+}

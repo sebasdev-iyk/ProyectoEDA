@@ -1,0 +1,7 @@
+pandas
+fastapi
+uvicorn
+scikit-learn
+geoip2
+sqlalchemy
+psycopg2-binary
