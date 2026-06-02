@@ -27,23 +27,51 @@ def get_global_timeline():
             
     return {"timeline": timeline_data}
 
+import bisect
+
+_cached_records = None
+_cached_timestamps = None
+
+def _get_cached_records():
+    global _cached_records, _cached_timestamps
+    # Invalidar caché si el árbol creció o se reconstruyó
+    if _cached_records is None or len(_cached_records) != global_kd_tree.size:
+        records = global_kd_tree.get_all_records()
+        if not records:
+            return [], []
+            
+        for r in records:
+            if '_dt' not in r:
+                r['_dt'] = datetime.fromisoformat(r['Timestamp'])
+        records.sort(key=lambda x: x['_dt'])
+        _cached_records = records
+        _cached_timestamps = [r['_dt'] for r in records]
+    return _cached_records, _cached_timestamps
+
+_cached_window_tree = None
+_cached_window_time = None
+
 def analyze_master_window(start_time_iso: str, end_time_iso: str, eps_km: float, min_samples: int, protocol: str = None, country: str = None):
+    global _cached_window_tree, _cached_window_time
     """Ejecuta DBSCAN sobre una ventana temporal estricta y filtros seleccionados por el usuario."""
     start_time = datetime.fromisoformat(start_time_iso)
     end_time = datetime.fromisoformat(end_time_iso)
     
-    records = global_kd_tree.get_all_records()
+    records, timestamps = _get_cached_records()
     
-    # Filtrar ventana y atributos
+    # 1. Búsqueda Binaria O(log N) para filtrar por tiempo
+    start_idx = bisect.bisect_left(timestamps, start_time)
+    end_idx = bisect.bisect_right(timestamps, end_time)
+    
+    window_records = records[start_idx:end_idx]
+    
     live_records = []
-    for r in records:
-        r_time = datetime.fromisoformat(r['Timestamp'])
-        if start_time <= r_time <= end_time:
-            if protocol and protocol != "ALL" and str(r.get('Protocol')).upper() != protocol.upper():
-                continue
-            if country and country != "ALL" and str(r.get('Country')).upper() != country.upper():
-                continue
-            live_records.append(r)
+    for r in window_records:
+        if protocol and protocol != "ALL" and str(r.get('Protocol')).upper() != protocol.upper():
+            continue
+        if country and country != "ALL" and str(r.get('Country')).upper() != country.upper():
+            continue
+        live_records.append(r)
             
     # Agrupar coordenadas
     unique_points = {}
@@ -66,23 +94,41 @@ def analyze_master_window(start_time_iso: str, end_time_iso: str, eps_km: float,
             except:
                 pass
 
-    # DBSCAN al vuelo
+    # Construir un KD-Tree Dinámico solo para esta ventana temporal
+    from app.services.spatial_service import SpatialKDTree
+    window_tree = SpatialKDTree()
+    if live_records:
+        window_tree.build_from_dataframe(pd.DataFrame(live_records))
+        
+    global _cached_window_tree, _cached_window_time
+    _cached_window_tree = window_tree
+    _cached_window_time = (start_time_iso, end_time_iso)
+
+    # DBSCAN al vuelo optimizado con el KD-Tree dinámico y Memoización
     coords_list = list(unique_points.keys())
     visited = set()
     clusters = []
     noise_points = []
+    
+    neighborhood_memo = {}
+    def get_neighbors(coord):
+        if coord in neighborhood_memo:
+            return neighborhood_memo[coord]
+        if window_tree:
+            nr = window_tree.search_radius(coord[0], coord[1], eps_km)
+            nc = set((res['Latitude'], res['Longitude']) for res in nr)
+        else:
+            nc = set()
+        neighborhood_memo[coord] = nc
+        return nc
     
     for coord in coords_list:
         if coord in visited:
             continue
         visited.add(coord)
         
-        neighbors = []
-        for c in coords_list:
-            if haversine_distance(coord[0], coord[1], c[0], c[1]) <= eps_km:
-                neighbors.append(c)
-                
-        neighborhood_weight = sum(unique_points[c]['count'] for c in neighbors)
+        neighbors_coords = get_neighbors(coord)
+        neighborhood_weight = sum(unique_points[c]['count'] for c in neighbors_coords if c in unique_points)
         
         if neighborhood_weight < min_samples:
             noise_points.append({'coord': coord, 'weight': unique_points[coord]['count']})
@@ -96,7 +142,7 @@ def analyze_master_window(start_time_iso: str, end_time_iso: str, eps_km: float,
                 'countries': set()
             }
             
-            seeds = list(neighbors)
+            seeds = list(neighbors_coords)
             while seeds:
                 current_seed = seeds.pop(0)
                 
@@ -111,10 +157,11 @@ def analyze_master_window(start_time_iso: str, end_time_iso: str, eps_km: float,
                         
                 if current_seed not in visited:
                     visited.add(current_seed)
-                    seed_neighbors = [c for c in coords_list if haversine_distance(current_seed[0], current_seed[1], c[0], c[1]) <= eps_km]
-                    seed_weight = sum(unique_points[c]['count'] for c in seed_neighbors)
+                    
+                    seed_neighbors_coords = get_neighbors(current_seed)
+                    seed_weight = sum(unique_points[c]['count'] for c in seed_neighbors_coords if c in unique_points)
                     if seed_weight >= min_samples:
-                        for nc in seed_neighbors:
+                        for nc in seed_neighbors_coords:
                             if nc not in visited:
                                 seeds.append(nc)
                                 
@@ -183,7 +230,11 @@ def analyze_master_window(start_time_iso: str, end_time_iso: str, eps_km: float,
 
 def analyze_master_radar(lat: float, lon: float, k: int = 50):
     """Ejecuta una búsqueda k-NN desde un punto clickeado por el usuario en el mapa."""
-    nearest = global_kd_tree.query_knn(lat, lon, k)
+    global _cached_window_tree
+    
+    tree_to_search = _cached_window_tree if _cached_window_tree and _cached_window_tree.root else global_kd_tree
+    
+    nearest = tree_to_search.search_knn(lat, lon, k)
     if not nearest:
         return {"radar_center": [lat, lon], "radius_km": 0, "points": []}
         
@@ -193,9 +244,9 @@ def analyze_master_radar(lat: float, lon: float, k: int = 50):
         dist = res['distance_km']
         if dist > max_dist: max_dist = dist
         points.append({
-            "lat": res['record']['Latitude'],
-            "lon": res['record']['Longitude'],
-            "ip": res['record']['Src IP'],
+            "lat": res['Latitude'],
+            "lon": res['Longitude'],
+            "ip": res['Src IP'],
             "distance": round(dist, 2)
         })
         

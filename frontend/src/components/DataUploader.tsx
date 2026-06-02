@@ -1,19 +1,34 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { UploadCloud, FileText, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface DataUploaderProps {
   onUploadComplete: (data: any) => void;
+  onSkipToPhase3: (filename: string) => void;
 }
 
-export default function DataUploader({ onUploadComplete }: DataUploaderProps) {
+export default function DataUploader({ onUploadComplete, onSkipToPhase3 }: DataUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [processedFiles, setProcessedFiles] = useState<string[]>([]);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Cargar lista de archivos ya procesados al montar el componente
+    const fetchProcessed = async () => {
+      try {
+        const res = await axios.get('http://127.0.0.1:8000/api/v1/dataset/list-processed');
+        setProcessedFiles(res.data.files);
+      } catch (e) {
+        console.error("No se pudo cargar la lista de archivos procesados", e);
+      }
+    };
+    fetchProcessed();
+  }, []);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -175,6 +190,36 @@ export default function DataUploader({ onUploadComplete }: DataUploaderProps) {
           )}
         </button>
       </div>
+
+      {processedFiles.length > 0 && (
+        <div className="mt-8 pt-6 border-t border-white/10 relative z-10">
+          <p className="text-sm text-textSecondary text-center mb-4 uppercase tracking-widest font-semibold">O continuar con archivo ya procesado</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {processedFiles.map(pf => (
+              <button 
+                key={pf}
+                onClick={async () => {
+                  setIsUploading(true);
+                  try {
+                    await axios.post('http://127.0.0.1:8000/api/v1/spatial/build-tree', { filename: pf });
+                    onSkipToPhase3(pf);
+                  } catch (err) {
+                    console.error("Error construyendo el árbol automáticamente", err);
+                    onSkipToPhase3(pf); // Ir de todas formas, pero mostrará error si no se construyó
+                  } finally {
+                    setIsUploading(false);
+                  }
+                }}
+                disabled={isUploading}
+                className="px-4 py-2 bg-slate-800/50 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 text-slate-300 hover:text-white rounded-lg transition-all text-sm flex items-center gap-2 shadow-lg disabled:opacity-50"
+              >
+                <CheckCircle size={14} className="text-emerald-400" />
+                {pf} (Cargar rápido)
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }

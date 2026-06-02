@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldAlert, ShieldCheck, Activity, MapPin, Zap, Settings2, Play, Pause, FastForward, Clock, Crosshair, Terminal as TerminalIcon } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, Activity, MapPin, Zap, Settings2, Play, Pause, FastForward, Clock, Crosshair, Terminal as TerminalIcon, SkipBack, SkipForward } from 'lucide-react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMapEvents, Circle, Polyline } from 'react-leaflet';
 import { AreaChart, Area, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import 'leaflet/dist/leaflet.css';
@@ -180,7 +180,7 @@ export default function FinalDashboard() {
           <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
           <MapInteraction onMapClick={handleMapClick} />
           
-          {mapPoints.map((p: any, i: number) => {
+          {(telemetry?.map_points || []).map((p: any, i: number) => {
             if (p.type === 'cluster') {
               return (
                 <CircleMarker 
@@ -248,32 +248,78 @@ export default function FinalDashboard() {
 
       {/* REPRODUCTOR SUPERIOR */}
       <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 w-11/12 max-w-4xl">
-        <div className="glass-panel p-4 flex flex-row items-center justify-between gap-6 border-b-4 border-indigo-500 backdrop-blur-md bg-slate-950/70 shadow-2xl">
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setIsPlaying(!isPlaying)}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${isPlaying ? 'bg-rose-500/20 text-rose-500 border border-rose-500/50' : 'bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.5)] hover:scale-105'}`}
-            >
-              {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-1" />}
-            </button>
-            
-            <div>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1"><Clock size={10}/> Reloj SOC Activo</p>
-              <p className="text-2xl font-mono font-black text-white drop-shadow-md">{localVTimeStr.replace('T', ' ')}</p>
+        <div className="glass-panel p-4 flex flex-col gap-4 border-b-4 border-indigo-500 backdrop-blur-md bg-slate-950/70 shadow-2xl">
+          <div className="flex flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => {
+                  if (virtualTime && bounds) {
+                    const nextTime = new Date(virtualTime.getTime() - (15 * 60000));
+                    setVirtualTime(nextTime < new Date(bounds.min_time) ? new Date(bounds.min_time) : nextTime);
+                  }
+                }}
+                className="w-10 h-10 rounded-full flex items-center justify-center transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700"
+              >
+                <SkipBack size={16} />
+              </button>
+
+              <button 
+                onClick={() => setIsPlaying(!isPlaying)}
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${isPlaying ? 'bg-rose-500/20 text-rose-500 border border-rose-500/50' : 'bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.5)] hover:scale-105'}`}
+              >
+                {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-1" />}
+              </button>
+
+              <button 
+                onClick={() => {
+                  if (virtualTime && bounds) {
+                    const nextTime = new Date(virtualTime.getTime() + (15 * 60000));
+                    setVirtualTime(nextTime > new Date(bounds.max_time) ? new Date(bounds.max_time) : nextTime);
+                  }
+                }}
+                className="w-10 h-10 rounded-full flex items-center justify-center transition-all bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700"
+              >
+                <SkipForward size={16} />
+              </button>
+              
+              <div className="ml-2">
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1"><Clock size={10}/> Reloj SOC Activo</p>
+                <p className="text-2xl font-mono font-black text-white drop-shadow-md">{localVTimeStr.replace('T', ' ')}</p>
+              </div>
+            </div>
+
+            <div className="flex bg-slate-900/80 rounded-xl p-1 border border-slate-700">
+              {[1, 5, 10, 60].map(s => (
+                <button 
+                  key={s}
+                  onClick={() => setSpeed(s)}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${speed === s ? 'bg-indigo-600 text-white shadow-[0_0_10px_rgba(79,70,229,0.5)]' : 'text-slate-400 hover:text-white'}`}
+                >
+                  x{s} <FastForward size={10}/>
+                </button>
+              ))}
             </div>
           </div>
-
-          <div className="flex bg-slate-900/80 rounded-xl p-1 border border-slate-700">
-            {[1, 5, 10, 60].map(s => (
-              <button 
-                key={s}
-                onClick={() => setSpeed(s)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${speed === s ? 'bg-indigo-600 text-white shadow-[0_0_10px_rgba(79,70,229,0.5)]' : 'text-slate-400 hover:text-white'}`}
-              >
-                x{s} <FastForward size={10}/>
-              </button>
-            ))}
-          </div>
+          
+          {/* CONTROL MANUAL (SCRUBBER) */}
+          {bounds && (
+            <div className="w-full flex items-center gap-4 mt-2">
+              <span className="text-[10px] font-mono text-slate-500">{bounds.min_time.split('T')[1].slice(0,5)}</span>
+              <input 
+                type="range" 
+                min={new Date(bounds.min_time).getTime()} 
+                max={new Date(bounds.max_time).getTime()} 
+                step={5 * 60000} 
+                value={virtualTime ? virtualTime.getTime() : 0}
+                onChange={(e) => {
+                  setIsPlaying(false);
+                  setVirtualTime(new Date(Number(e.target.value)));
+                }}
+                className="flex-1 accent-indigo-500 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+              />
+              <span className="text-[10px] font-mono text-slate-500">{bounds.max_time.split('T')[1].slice(0,5)}</span>
+            </div>
+          )}
         </div>
       </div>
 

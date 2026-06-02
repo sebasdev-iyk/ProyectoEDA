@@ -26,6 +26,11 @@ function App() {
     setStep('phase2_stats');
   };
 
+  const handleSkipToPhase3 = (selectedFilename: string) => {
+    setFilename(selectedFilename);
+    setStep('phase3');
+  };
+
   return (
     <div className={`relative min-h-screen overflow-hidden bg-slate-950 ${step === 'phase7' ? 'p-0' : 'p-8'}`}>
       {/* Background Particles/Glows */}
@@ -62,7 +67,7 @@ function App() {
         <AnimatePresence mode="wait">
           {step === 'upload' && (
             <motion.div key="uploader" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }}>
-              <DataUploader onUploadComplete={handleUploadComplete} />
+              <DataUploader onUploadComplete={handleUploadComplete} onSkipToPhase3={handleSkipToPhase3} />
             </motion.div>
           )}
 

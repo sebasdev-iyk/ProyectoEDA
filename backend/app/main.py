@@ -23,6 +23,19 @@ os.makedirs("data/processed", exist_ok=True)
 def read_root():
     return {"message": "SHIELD IoT Backend is running"}
 
+@app.get("/api/v1/dataset/list-processed")
+async def list_processed_datasets():
+    try:
+        processed_dir = "data/processed"
+        if not os.path.exists(processed_dir):
+            return {"files": []}
+        
+        files = [f for f in os.listdir(processed_dir) if f.startswith("geolocated_") and f.endswith(".csv")]
+        base_files = [f.replace("geolocated_", "") for f in files]
+        return {"files": base_files}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/api/v1/dataset/upload")
 async def upload_dataset(file: UploadFile = File(...)):
     """
