@@ -1,0 +1,534 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: 🛡️
+      - heading "SHIELD IoT" [level=1] [ref=e5]
+    - paragraph [ref=e6]: Spatial Hybrid Indexing for Enhanced Lateral Detection — Sistema de Detección Espacio-Temporal de Amenazas en Redes IoT
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - generic [ref=e9]: 1,616,645
+        - generic [ref=e10]: Ataques Totales
+      - generic [ref=e11]:
+        - generic [ref=e12]: 179,811
+        - generic [ref=e13]: IPs Únicas
+      - generic [ref=e14]:
+        - generic [ref=e15]: "217"
+        - generic [ref=e16]: Países Detectados
+      - generic [ref=e17]:
+        - generic [ref=e18]: 7 días
+        - generic [ref=e19]: Período (días)
+      - generic [ref=e20]:
+        - generic [ref=e21]: 12,702
+        - generic [ref=e22]: ASNs
+      - generic [ref=e23]:
+        - generic [ref=e24]: 15,371
+        - generic [ref=e25]: Ciudades
+  - main [ref=e26]:
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - generic [ref=e29]: 🗺️
+        - text: Mapa Mundial de Amenazas
+        - generic [ref=e30]: 🌡️ 50,000 pts · 100 clusters
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]: 🌐 Densidad de Ataques · Clusters Geográficos
+          - generic [ref=e34]: ● Heatmap ◉ Clusters
+        - generic [ref=e35]:
+          - generic:
+            - generic:
+              - img
+            - generic:
+              - button "2" [ref=e40] [cursor=pointer]:
+                - generic [ref=e41]: "2"
+              - button "2" [ref=e42] [cursor=pointer]:
+                - generic [ref=e43]: "2"
+              - button "2" [ref=e44] [cursor=pointer]:
+                - generic [ref=e45]: "2"
+              - button "5" [ref=e46] [cursor=pointer]:
+                - generic [ref=e47]: "5"
+              - button "4" [ref=e48] [cursor=pointer]:
+                - generic [ref=e49]: "4"
+              - button "8" [ref=e50] [cursor=pointer]:
+                - generic [ref=e51]: "8"
+              - button "47" [ref=e52] [cursor=pointer]:
+                - generic [ref=e53]: "47"
+              - button "6" [ref=e54] [cursor=pointer]:
+                - generic [ref=e55]: "6"
+              - button "10" [ref=e56] [cursor=pointer]:
+                - generic [ref=e57]: "10"
+              - button "11" [ref=e58] [cursor=pointer]:
+                - generic [ref=e59]: "11"
+          - generic:
+            - generic [ref=e60]:
+              - button "Zoom in" [ref=e61] [cursor=pointer]: +
+              - button "Zoom out" [disabled] [ref=e62]: −
+            - generic [ref=e63]:
+              - generic [ref=e64]: 🌡️ Densidad
+              - generic [ref=e65]: ■ Alta
+              - generic [ref=e66]: ■ Media
+              - generic [ref=e67]: ■ Baja
+              - generic [ref=e68]: ◉ Clusters
+              - generic [ref=e69]: ● >100K ataques
+              - generic [ref=e70]: ● >30K ataques
+              - generic [ref=e71]: ● Normal
+    - generic [ref=e73]:
+      - generic [ref=e76]: 🌍 Top 10 Países Atacantes
+      - generic [ref=e81]: 🔢 Top 10 ASN / ISP
+    - generic [ref=e85]:
+      - generic [ref=e88]: 📈 Línea de Tiempo — Ataques por Hora
+      - generic [ref=e93]: ⏰ Ataques por Hora del Día
+      - generic [ref=e98]: 📅 Ataques por Día
+      - generic [ref=e103]: 📦 Protocolos
+    - generic [ref=e106]:
+      - generic [ref=e107]:
+        - generic [ref=e108]: 🔥
+        - text: Regiones Críticas
+        - generic [ref=e109]: "20"
+      - table [ref=e112]:
+        - rowgroup [ref=e113]:
+          - row "# Región Coordenadas Ataques IPs Únicas ASN Dominante Criticidad" [ref=e114]:
+            - columnheader "#" [ref=e115]
+            - columnheader "Región" [ref=e116]
+            - columnheader "Coordenadas" [ref=e117]
+            - columnheader "Ataques" [ref=e118]
+            - columnheader "IPs Únicas" [ref=e119]
+            - columnheader "ASN Dominante" [ref=e120]
+            - columnheader "Criticidad" [ref=e121]
+        - rowgroup [ref=e122]:
+          - row "1 Los Angeles, United States 34.05, -118.24 69,222 563 AS328867 CRÍTICA" [ref=e123]:
+            - cell "1" [ref=e124]
+            - cell "Los Angeles, United States" [ref=e125]
+            - cell "34.05, -118.24" [ref=e126]
+            - cell "69,222" [ref=e127]
+            - cell "563" [ref=e128]
+            - cell "AS328867" [ref=e129]
+            - cell "CRÍTICA" [ref=e130]:
+              - generic [ref=e131]: CRÍTICA
+          - row "2 Tokyo, Japan 35.69, 139.69 52,628 953 AS21859 CRÍTICA" [ref=e132]:
+            - cell "2" [ref=e133]
+            - cell "Tokyo, Japan" [ref=e134]
+            - cell "35.69, 139.69" [ref=e135]
+            - cell "52,628" [ref=e136]
+            - cell "953" [ref=e137]
+            - cell "AS21859" [ref=e138]
+            - cell "CRÍTICA" [ref=e139]:
+              - generic [ref=e140]: CRÍTICA
+          - row "3 Tehran, Iran 35.68, 51.42 49,605 98 AS57218 ALTA" [ref=e141]:
+            - cell "3" [ref=e142]
+            - cell "Tehran, Iran" [ref=e143]
+            - cell "35.68, 51.42" [ref=e144]
+            - cell "49,605" [ref=e145]
+            - cell "98" [ref=e146]
+            - cell "AS57218" [ref=e147]
+            - cell "ALTA" [ref=e148]:
+              - generic [ref=e149]: ALTA
+          - row "4 New York, United States 40.72, -74.00 48,193 402 AS11426 ALTA" [ref=e150]:
+            - cell "4" [ref=e151]
+            - cell "New York, United States" [ref=e152]
+            - cell "40.72, -74.00" [ref=e153]
+            - cell "48,193" [ref=e154]
+            - cell "402" [ref=e155]
+            - cell "AS11426" [ref=e156]
+            - cell "ALTA" [ref=e157]:
+              - generic [ref=e158]: ALTA
+          - row "5 Hong Kong, Hong Kong 22.28, 114.18 37,812 636 AS21859 ALTA" [ref=e159]:
+            - cell "5" [ref=e160]
+            - cell "Hong Kong, Hong Kong" [ref=e161]
+            - cell "22.28, 114.18" [ref=e162]
+            - cell "37,812" [ref=e163]
+            - cell "636" [ref=e164]
+            - cell "AS21859" [ref=e165]
+            - cell "ALTA" [ref=e166]:
+              - generic [ref=e167]: ALTA
+          - row "6 Singapore, Singapore 1.30, 103.80 29,522 657 AS36231 ALTA" [ref=e168]:
+            - cell "6" [ref=e169]
+            - cell "Singapore, Singapore" [ref=e170]
+            - cell "1.30, 103.80" [ref=e171]
+            - cell "29,522" [ref=e172]
+            - cell "657" [ref=e173]
+            - cell "AS36231" [ref=e174]
+            - cell "ALTA" [ref=e175]:
+              - generic [ref=e176]: ALTA
+          - row "7 Falkenstein, Germany 50.48, 12.36 27,034 92 AS24940 ALTA" [ref=e177]:
+            - cell "7" [ref=e178]
+            - cell "Falkenstein, Germany" [ref=e179]
+            - cell "50.48, 12.36" [ref=e180]
+            - cell "27,034" [ref=e181]
+            - cell "92" [ref=e182]
+            - cell "AS24940" [ref=e183]
+            - cell "ALTA" [ref=e184]:
+              - generic [ref=e185]: ALTA
+          - row "8 Beaufort, United States 32.43, -80.67 24,456 4 AS22646 ALTA" [ref=e186]:
+            - cell "8" [ref=e187]
+            - cell "Beaufort, United States" [ref=e188]
+            - cell "32.43, -80.67" [ref=e189]
+            - cell "24,456" [ref=e190]
+            - cell "4" [ref=e191]
+            - cell "AS22646" [ref=e192]
+            - cell "ALTA" [ref=e193]:
+              - generic [ref=e194]: ALTA
+          - row "9 Nola, Italy 40.93, 14.53 18,661 2 AS1267 MEDIA" [ref=e195]:
+            - cell "9" [ref=e196]
+            - cell "Nola, Italy" [ref=e197]
+            - cell "40.93, 14.53" [ref=e198]
+            - cell "18,661" [ref=e199]
+            - cell "2" [ref=e200]
+            - cell "AS1267" [ref=e201]
+            - cell "MEDIA" [ref=e202]:
+              - generic [ref=e203]: MEDIA
+          - row "10 Taipei, Taiwan 25.05, 121.53 16,470 408 AS396982 MEDIA" [ref=e204]:
+            - cell "10" [ref=e205]
+            - cell "Taipei, Taiwan" [ref=e206]
+            - cell "25.05, 121.53" [ref=e207]
+            - cell "16,470" [ref=e208]
+            - cell "408" [ref=e209]
+            - cell "AS396982" [ref=e210]
+            - cell "MEDIA" [ref=e211]:
+              - generic [ref=e212]: MEDIA
+          - row "11 Bergerac, France 44.85, 0.48 14,798 5 AS3215 MEDIA" [ref=e213]:
+            - cell "11" [ref=e214]
+            - cell "Bergerac, France" [ref=e215]
+            - cell "44.85, 0.48" [ref=e216]
+            - cell "14,798" [ref=e217]
+            - cell "5" [ref=e218]
+            - cell "AS3215" [ref=e219]
+            - cell "MEDIA" [ref=e220]:
+              - generic [ref=e221]: MEDIA
+          - row "12 Beijing, China 39.91, 116.39 13,342 718 AS45090 MEDIA" [ref=e222]:
+            - cell "12" [ref=e223]
+            - cell "Beijing, China" [ref=e224]
+            - cell "39.91, 116.39" [ref=e225]
+            - cell "13,342" [ref=e226]
+            - cell "718" [ref=e227]
+            - cell "AS45090" [ref=e228]
+            - cell "MEDIA" [ref=e229]:
+              - generic [ref=e230]: MEDIA
+          - row "13 Venice, Italy 45.49, 12.25 13,290 20 AS210278 MEDIA" [ref=e231]:
+            - cell "13" [ref=e232]
+            - cell "Venice, Italy" [ref=e233]
+            - cell "45.49, 12.25" [ref=e234]
+            - cell "13,290" [ref=e235]
+            - cell "20" [ref=e236]
+            - cell "AS210278" [ref=e237]
+            - cell "MEDIA" [ref=e238]:
+              - generic [ref=e239]: MEDIA
+          - row "14 Olsztyn, Poland 53.78, 20.49 13,168 11 AS197226 MEDIA" [ref=e240]:
+            - cell "14" [ref=e241]
+            - cell "Olsztyn, Poland" [ref=e242]
+            - cell "53.78, 20.49" [ref=e243]
+            - cell "13,168" [ref=e244]
+            - cell "11" [ref=e245]
+            - cell "AS197226" [ref=e246]
+            - cell "MEDIA" [ref=e247]:
+              - generic [ref=e248]: MEDIA
+          - row "15 Frankfurt am Main, Germany 50.12, 8.68 10,162 782 AS13213 MEDIA" [ref=e249]:
+            - cell "15" [ref=e250]
+            - cell "Frankfurt am Main, Germany" [ref=e251]
+            - cell "50.12, 8.68" [ref=e252]
+            - cell "10,162" [ref=e253]
+            - cell "782" [ref=e254]
+            - cell "AS13213" [ref=e255]
+            - cell "MEDIA" [ref=e256]:
+              - generic [ref=e257]: MEDIA
+          - row "16 Krefeld, Germany 51.31, 6.60 9,617 13 AS3209 MEDIA" [ref=e258]:
+            - cell "16" [ref=e259]
+            - cell "Krefeld, Germany" [ref=e260]
+            - cell "51.31, 6.60" [ref=e261]
+            - cell "9,617" [ref=e262]
+            - cell "13" [ref=e263]
+            - cell "AS3209" [ref=e264]
+            - cell "MEDIA" [ref=e265]:
+              - generic [ref=e266]: MEDIA
+          - row "17 Prenzlau, Germany 53.31, 13.85 8,821 2 AS3209 MEDIA" [ref=e267]:
+            - cell "17" [ref=e268]
+            - cell "Prenzlau, Germany" [ref=e269]
+            - cell "53.31, 13.85" [ref=e270]
+            - cell "8,821" [ref=e271]
+            - cell "2" [ref=e272]
+            - cell "AS3209" [ref=e273]
+            - cell "MEDIA" [ref=e274]:
+              - generic [ref=e275]: MEDIA
+          - row "18 Shanghai, China 31.22, 121.46 8,315 699 AS45090 MEDIA" [ref=e276]:
+            - cell "18" [ref=e277]
+            - cell "Shanghai, China" [ref=e278]
+            - cell "31.22, 121.46" [ref=e279]
+            - cell "8,315" [ref=e280]
+            - cell "699" [ref=e281]
+            - cell "AS45090" [ref=e282]
+            - cell "MEDIA" [ref=e283]:
+              - generic [ref=e284]: MEDIA
+          - row "19 London, United Kingdom 51.51, -0.13 7,652 139 AS36351 MEDIA" [ref=e285]:
+            - cell "19" [ref=e286]
+            - cell "London, United Kingdom" [ref=e287]
+            - cell "51.51, -0.13" [ref=e288]
+            - cell "7,652" [ref=e289]
+            - cell "139" [ref=e290]
+            - cell "AS36351" [ref=e291]
+            - cell "MEDIA" [ref=e292]:
+              - generic [ref=e293]: MEDIA
+          - row "20 Guangzhou, China 23.12, 113.25 6,890 560 AS45090 MEDIA" [ref=e294]:
+            - cell "20" [ref=e295]
+            - cell "Guangzhou, China" [ref=e296]
+            - cell "23.12, 113.25" [ref=e297]
+            - cell "6,890" [ref=e298]
+            - cell "560" [ref=e299]
+            - cell "AS45090" [ref=e300]
+            - cell "MEDIA" [ref=e301]:
+              - generic [ref=e302]: MEDIA
+    - generic [ref=e303]:
+      - generic [ref=e304]:
+        - generic [ref=e305]: 🚨
+        - text: Campañas Coordinadas Detectadas
+        - generic [ref=e306]: "10"
+      - generic [ref=e308]:
+        - generic [ref=e309]:
+          - generic [ref=e310]: 🚨 CAMPAÑA
+          - generic [ref=e311]: 2023-02-09 17:30
+          - generic [ref=e312]: 📍 22.0, 114.0
+          - generic [ref=e313]:
+            - generic [ref=e314]:
+              - text: ⚔️
+              - strong [ref=e315]: "246"
+              - text: ataques
+            - generic [ref=e316]:
+              - text: 🖥️
+              - strong [ref=e317]: "24"
+              - text: IPs
+            - generic [ref=e318]:
+              - text: 🌍
+              - strong [ref=e319]: "3"
+              - text: países
+          - generic [ref=e320]: "Países: Hong Kong, China, Macao"
+        - generic [ref=e321]:
+          - generic [ref=e322]: 🚨 CAMPAÑA
+          - generic [ref=e323]: 2023-02-09 17:00
+          - generic [ref=e324]: 📍 22.0, 114.0
+          - generic [ref=e325]:
+            - generic [ref=e326]:
+              - text: ⚔️
+              - strong [ref=e327]: "161"
+              - text: ataques
+            - generic [ref=e328]:
+              - text: 🖥️
+              - strong [ref=e329]: "36"
+              - text: IPs
+            - generic [ref=e330]:
+              - text: 🌍
+              - strong [ref=e331]: "3"
+              - text: países
+          - generic [ref=e332]: "Países: Hong Kong, China, Macao"
+        - generic [ref=e333]:
+          - generic [ref=e334]: 🚨 CAMPAÑA
+          - generic [ref=e335]: 2023-02-09 11:00
+          - generic [ref=e336]: 📍 51.0, 6.0
+          - generic [ref=e337]:
+            - generic [ref=e338]:
+              - text: ⚔️
+              - strong [ref=e339]: "8"
+              - text: ataques
+            - generic [ref=e340]:
+              - text: 🖥️
+              - strong [ref=e341]: "8"
+              - text: IPs
+            - generic [ref=e342]:
+              - text: 🌍
+              - strong [ref=e343]: "3"
+              - text: países
+          - generic [ref=e344]: "Países: Germany, Belgium, The Netherlands"
+        - generic [ref=e345]:
+          - generic [ref=e346]: 🚨 CAMPAÑA
+          - generic [ref=e347]: 2023-02-09 17:00
+          - generic [ref=e348]: 📍 51.0, 6.0
+          - generic [ref=e349]:
+            - generic [ref=e350]:
+              - text: ⚔️
+              - strong [ref=e351]: "6"
+              - text: ataques
+            - generic [ref=e352]:
+              - text: 🖥️
+              - strong [ref=e353]: "6"
+              - text: IPs
+            - generic [ref=e354]:
+              - text: 🌍
+              - strong [ref=e355]: "3"
+              - text: países
+          - generic [ref=e356]: "Países: Germany, The Netherlands, Belgium"
+        - generic [ref=e357]:
+          - generic [ref=e358]: 🚨 CAMPAÑA
+          - generic [ref=e359]: 2023-02-09 04:00
+          - generic [ref=e360]: 📍 51.0, 6.0
+          - generic [ref=e361]:
+            - generic [ref=e362]:
+              - text: ⚔️
+              - strong [ref=e363]: "4"
+              - text: ataques
+            - generic [ref=e364]:
+              - text: 🖥️
+              - strong [ref=e365]: "4"
+              - text: IPs
+            - generic [ref=e366]:
+              - text: 🌍
+              - strong [ref=e367]: "3"
+              - text: países
+          - generic [ref=e368]: "Países: The Netherlands, Germany, Belgium"
+        - generic [ref=e369]:
+          - generic [ref=e370]: 🚨 CAMPAÑA
+          - generic [ref=e371]: 2023-02-10 12:30
+          - generic [ref=e372]: 📍 51.0, 6.0
+          - generic [ref=e373]:
+            - generic [ref=e374]:
+              - text: ⚔️
+              - strong [ref=e375]: "4"
+              - text: ataques
+            - generic [ref=e376]:
+              - text: 🖥️
+              - strong [ref=e377]: "4"
+              - text: IPs
+            - generic [ref=e378]:
+              - text: 🌍
+              - strong [ref=e379]: "3"
+              - text: países
+          - generic [ref=e380]: "Países: Belgium, The Netherlands, Germany"
+        - generic [ref=e381]:
+          - generic [ref=e382]: 🚨 CAMPAÑA
+          - generic [ref=e383]: 2023-02-11 12:30
+          - generic [ref=e384]: 📍 51.0, 6.0
+          - generic [ref=e385]:
+            - generic [ref=e386]:
+              - text: ⚔️
+              - strong [ref=e387]: "4"
+              - text: ataques
+            - generic [ref=e388]:
+              - text: 🖥️
+              - strong [ref=e389]: "4"
+              - text: IPs
+            - generic [ref=e390]:
+              - text: 🌍
+              - strong [ref=e391]: "3"
+              - text: países
+          - generic [ref=e392]: "Países: The Netherlands, Germany, Belgium"
+        - generic [ref=e393]:
+          - generic [ref=e394]: 🚨 CAMPAÑA
+          - generic [ref=e395]: 2023-02-10 13:30
+          - generic [ref=e396]: 📍 51.0, 6.0
+          - generic [ref=e397]:
+            - generic [ref=e398]:
+              - text: ⚔️
+              - strong [ref=e399]: "3"
+              - text: ataques
+            - generic [ref=e400]:
+              - text: 🖥️
+              - strong [ref=e401]: "3"
+              - text: IPs
+            - generic [ref=e402]:
+              - text: 🌍
+              - strong [ref=e403]: "3"
+              - text: países
+          - generic [ref=e404]: "Países: Germany, Belgium, The Netherlands"
+        - generic [ref=e405]:
+          - generic [ref=e406]: 🚨 CAMPAÑA
+          - generic [ref=e407]: 2023-02-10 23:30
+          - generic [ref=e408]: 📍 51.0, 6.0
+          - generic [ref=e409]:
+            - generic [ref=e410]:
+              - text: ⚔️
+              - strong [ref=e411]: "3"
+              - text: ataques
+            - generic [ref=e412]:
+              - text: 🖥️
+              - strong [ref=e413]: "3"
+              - text: IPs
+            - generic [ref=e414]:
+              - text: 🌍
+              - strong [ref=e415]: "3"
+              - text: países
+          - generic [ref=e416]: "Países: Belgium, Germany, The Netherlands"
+        - generic [ref=e417]:
+          - generic [ref=e418]: 🚨 CAMPAÑA
+          - generic [ref=e419]: 2023-02-11 09:30
+          - generic [ref=e420]: 📍 51.0, 6.0
+          - generic [ref=e421]:
+            - generic [ref=e422]:
+              - text: ⚔️
+              - strong [ref=e423]: "3"
+              - text: ataques
+            - generic [ref=e424]:
+              - text: 🖥️
+              - strong [ref=e425]: "3"
+              - text: IPs
+            - generic [ref=e426]:
+              - text: 🌍
+              - strong [ref=e427]: "3"
+              - text: países
+          - generic [ref=e428]: "Países: Germany, Belgium, The Netherlands"
+    - generic [ref=e430]:
+      - generic [ref=e431]: 🏷️
+      - text: Distribución de Tipos de Ataque (Labels)
+    - generic [ref=e435]:
+      - generic [ref=e436]:
+        - generic [ref=e437]: 📊
+        - text: Explorador de Datos
+        - generic [ref=e438]: —
+      - generic [ref=e439]:
+        - textbox "🔍 Buscar por IP, país, ciudad..." [ref=e440]
+        - combobox [ref=e441]:
+          - option "Todos los labels" [selected]
+        - combobox [ref=e442]:
+          - option "Todos los países" [selected]
+        - generic [ref=e443]:
+          - text: "Total:"
+          - strong [ref=e444]: —
+          - text: registros
+      - generic [ref=e446]:
+        - text: Mostrando
+        - strong [ref=e447]: "0"
+        - text: –
+        - strong [ref=e448]: "0"
+        - text: de
+        - strong [ref=e449]: "0"
+        - text: registros
+      - table [ref=e451]:
+        - rowgroup [ref=e452]:
+          - row "Src IP ▲▼ Dst IP ▲▼ Timestamp ▲▼ Protocol ▲▼ Label ▲▼ País ▲▼ Ciudad ▲▼ ASN ▲▼ ISP Duration ▲▼" [ref=e453]:
+            - columnheader "Src IP ▲▼" [ref=e454] [cursor=pointer]:
+              - text: Src IP
+              - generic [ref=e455]: ▲▼
+            - columnheader "Dst IP ▲▼" [ref=e456] [cursor=pointer]:
+              - text: Dst IP
+              - generic [ref=e457]: ▲▼
+            - columnheader "Timestamp ▲▼" [ref=e458] [cursor=pointer]:
+              - text: Timestamp
+              - generic [ref=e459]: ▲▼
+            - columnheader "Protocol ▲▼" [ref=e460] [cursor=pointer]:
+              - text: Protocol
+              - generic [ref=e461]: ▲▼
+            - columnheader "Label ▲▼" [ref=e462] [cursor=pointer]:
+              - text: Label
+              - generic [ref=e463]: ▲▼
+            - columnheader "País ▲▼" [ref=e464] [cursor=pointer]:
+              - text: País
+              - generic [ref=e465]: ▲▼
+            - columnheader "Ciudad ▲▼" [ref=e466] [cursor=pointer]:
+              - text: Ciudad
+              - generic [ref=e467]: ▲▼
+            - columnheader "ASN ▲▼" [ref=e468] [cursor=pointer]:
+              - text: ASN
+              - generic [ref=e469]: ▲▼
+            - columnheader "ISP" [ref=e470] [cursor=pointer]
+            - columnheader "Duration ▲▼" [ref=e471] [cursor=pointer]:
+              - text: Duration
+              - generic [ref=e472]: ▲▼
+        - rowgroup [ref=e473]:
+          - row "Cargando datos..." [ref=e474]:
+            - cell "Cargando datos..." [ref=e475]
+      - generic [ref=e476]:
+        - button "◀ Anterior" [ref=e477] [cursor=pointer]
+        - generic [ref=e478]:
+          - text: Página
+          - strong [ref=e479]: "1"
+          - text: de
+          - strong [ref=e480]: "1"
+        - button "Siguiente ▶" [ref=e481] [cursor=pointer]
+  - contentinfo [ref=e482]:
+    - paragraph [ref=e483]: 🛡️ SHIELD IoT — Proyecto de Estructuras de Datos Avanzadas
+    - paragraph [ref=e484]: "v1.0.0 · 24 de mayo de 2026 · Datos: 1,616,645 registros analizados"

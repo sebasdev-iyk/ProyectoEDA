@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHIELD IoT — Dashboard en Vivo (API)</title>
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin>
+<style>
+/* ============================================================
+   CSS — SHIELD IoT Dashboard API (Dark Cyber Theme)
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #0f1520;
+  --bg-card: rgba(16, 24, 48, 0.85);
+  --bg-card-hover: rgba(20, 30, 56, 0.9);
+  --cyan: #00f0ff;
+  --cyan-glow: rgba(0, 240, 255, 0.15);
+  --green: #00ff88;
+  --green-dim: #00cc66;
+  --red: #ff3355;
+  --orange: #ff8800;
+  --yellow: #ffdd00;
+  --text-primary: #e8edf5;
+  --text-secondary: #8892a8;
+  --text-muted: #5a6278;
+  --border: rgba(0, 240, 255, 0.12);
+  --border-glow: rgba(0, 240, 255, 0.25);
+  --font-mono: 'Courier New', 'Fira Code', 'JetBrains Mono', monospace;
+  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+.bg-grid {
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* ── Header ── */
+.hero {
+  background: linear-gradient(135deg, #0a0e17 0%, #0f1a2e 50%, #0a0e17 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, var(--cyan-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-logo {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  margin-bottom: 0.5rem; position: relative;
+}
+.hero-logo-icon {
+  font-size: 2.5rem;
+  text-shadow: 0 0 30px var(--cyan);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px var(--cyan)); }
+  50% { filter: drop-shadow(0 0 25px var(--cyan)) drop-shadow(0 0 50px var(--cyan)); }
+}
+.hero h1 {
+  font-family: var(--font-mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.hero h1 .cyan { color: var(--cyan); }
+.hero h1 .green { color: var(--green); }
+.hero-sub {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  margin-bottom: 1.2rem;
+}
+.hero-toolbar {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 0.8rem; position: relative;
+}
+.hero-badges {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+.badge:hover { transform: translateY(-2px); }
+.badge .num { color: var(--cyan); font-weight: 700; font-size: 0.85rem; }
+.badge .label { color: var(--text-secondary); }
+.badge-danger .num { color: var(--red); }
+.badge-success .num { color: var(--green); }
+
+.btn-refresh {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--cyan);
+  border-radius: 20px;
+  background: rgba(0,240,255,0.08);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-refresh:hover { background: rgba(0,240,255,0.15); box-shadow: 0 0 20px var(--cyan-glow); }
+.btn-refresh:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-refresh .spinner-mini {
+  display: none; width: 14px; height: 14px;
+  border: 2px solid var(--cyan); border-top-color: transparent;
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+.btn-refresh.loading .spinner-mini { display: inline-block; }
+.btn-refresh.loading .btn-text { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.api-status {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+}
+.api-online { color: var(--green); border: 1px solid rgba(0,255,136,0.3); background: rgba(0,255,136,0.05); }
+.api-offline { color: var(--red); border: 1px solid rgba(255,51,85,0.3); background: rgba(255,51,85,0.05); }
+
+/* ── Layout ── */
+.container { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.section-title .icon { font-size: 1.2rem; }
+.section-title .count {
+  font-size: 0.7rem;
+  background: var(--cyan-glow);
+  color: var(--cyan);
+  padding: 0.15rem 0.6rem;
+  border-radius: 10px;
+  margin-left: auto;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  transition: all 0.3s ease;
+}
+.card:hover { border-color: var(--border-glow); box-shadow: 0 0 30px rgba(0,240,255,0.05); }
+.card-full { grid-column: 1 / -1; }
+.card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 0.8rem;
+}
+.card-title {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.card-body { position: relative; min-height: 50px; }
+
+/* ── Map ── */
+.map-container { height: 520px; border-radius: var(--radius-sm); overflow: hidden; }
+.map-container .leaflet-container { background: #0a0e17; }
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(20px);
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border);
+  border-radius: 8px !important;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.leaflet-popup-tip { background: var(--bg-card) !important; border: 1px solid var(--border); }
+.leaflet-popup-content { margin: 10px 14px; }
+
+/* ── Charts ── */
+.chart-container { position: relative; height: 280px; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+thead th {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+  font-size: 0.7rem;
+}
+tbody td {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid rgba(0,240,255,0.05);
+  color: var(--text-primary);
+}
+tbody tr:hover { background: rgba(0,240,255,0.03); }
+tbody tr:last-child td { border-bottom: none; }
+td.num { font-family: var(--font-mono); text-align: right; }
+
+.crit-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.crit-CRÍTICA { background: rgba(255,51,85,0.2); color: var(--red); border: 1px solid rgba(255,51,85,0.3); }
+.crit-ALTA { background: rgba(255,136,0,0.2); color: var(--orange); border: 1px solid rgba(255,136,0,0.3); }
+.crit-MEDIA { background: rgba(255,221,0,0.15); color: var(--yellow); border: 1px solid rgba(255,221,0,0.3); }
+.crit-BAJA { background: rgba(0,255,136,0.1); color: var(--green-dim); border: 1px solid rgba(0,255,136,0.2); }
+
+/* ── Campaign Cards ── */
+.campanas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.8rem;
+}
+.campana-card {
+  background: rgba(255,51,85,0.05);
+  border: 1px solid rgba(255,51,85,0.15);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  transition: all 0.3s;
+}
+.campana-card:hover {
+  border-color: rgba(255,51,85,0.4);
+  box-shadow: 0 0 20px rgba(255,51,85,0.1);
+  transform: translateY(-2px);
+}
+.campana-badge {
+  display: inline-block;
+  background: rgba(255,51,85,0.2);
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  letter-spacing: 1px;
+}
+.campana-card .fecha {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--cyan);
+  margin-bottom: 0.3rem;
+}
+.campana-card .ubicacion {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.campana-card .stats {
+  display: flex; gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+.campana-card .stats span { color: var(--text-muted); }
+.campana-card .stats strong { color: var(--text-primary); }
+.campana-card .paises-list {
+  margin-top: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Footer ── */
+.footer {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+}
+.footer .shield { color: var(--cyan); }
+.footer .version { color: var(--green-dim); }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card { animation: fadeInUp 0.6s ease forwards; }
+.card:nth-child(1) { animation-delay: 0.05s; }
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.15s; }
+.card:nth-child(4) { animation-delay: 0.2s; }
+.card:nth-child(5) { animation-delay: 0.25s; }
+.card:nth-child(6) { animation-delay: 0.3s; }
+.card:nth-child(7) { animation-delay: 0.35s; }
+
+@media (max-width: 1024px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .grid-3 { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.2rem; }
+  .hero-badges { gap: 0.4rem; }
+  .badge { font-size: 0.65rem; padding: 0.3rem 0.6rem; }
+  .map-container { height: 340px; }
+  .container { padding: 0.5rem; }
+  .card { padding: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-logo">
+    <span class="hero-logo-icon">🛡️</span>
+    <h1><span class="cyan">SHIELD</span> <span class="green">IoT</span> <span style="font-size:0.6rem;color:var(--green);background:rgba(0,255,136,0.1);padding:0.1rem 0.5rem;border-radius:4px;border:1px solid rgba(0,255,136,0.3);">API</span></h1>
+  </div>
+  <p class="hero-sub">Spatial Hybrid Indexing for Enhanced Lateral Detection — Dashboard en Conexión Directa con la API</p>
+  <div class="hero-toolbar">
+    <div class="hero-badges">
+      <span class="badge badge-danger"><span class="num" id="stat-total">—</span> <span class="label">Ataques</span></span>
+      <span class="badge"><span class="num" id="stat-ips">—</span> <span class="label">IPs</span></span>
+      <span class="badge"><span class="num" id="stat-paises">—</span> <span class="label">Países</span></span>
+      <span class="badge badge-success"><span class="num" id="stat-periodo">—</span> <span class="label">Período</span></span>
+    </div>
+    <button class="btn-refresh" id="btn-refresh" onclick="refreshData()">
+      <span class="spinner-mini"></span>
+      <span class="btn-text">⟳ Actualizar Datos</span>
+    </button>
+    <span class="api-status" id="api-status">🔴 Sin conexión</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- MAPA -->
+  <section style="margin-bottom:1rem;">
+    <div class="section-title">
+      <span class="icon">🗺️</span> Mapa Mundial de Amenazas <span style="font-size:0.65rem;color:var(--text-muted);font-weight:400;">(API en vivo)</span>
+      <span class="count" id="map-status">Inicializando...</span>
+    </div>
+    <div class="card card-full">
+      <div class="card-header">
+        <span class="card-title">🌐 Densidad de Ataques · Clusters Geográficos</span>
+        <span style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-mono);">
+          <span style="color:var(--cyan);">●</span> Heatmap
+          <span style="color:var(--red);margin-left:0.8rem;">◉</span> Clusters
+        </span>
+      </div>
+      <div id="map" class="map-container"></div>
+    </div>
+  </section>
+
+  <!-- CHARTS ROW 1 -->
+  <section style="margin-bottom:1rem;">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🌍 Top 10 Países Atacantes</span></div>
+        <div class="chart-container"><canvas id="chart-paises"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🔢 Top 10 ASN / ISP</span></div>
+        <div class="chart-container"><canvas id="chart-asn"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARTS ROW 2 -->
+  <section style="margin-bottom:1rem;">
+    <div class="grid-3">
+      <div class="card card-full" style="grid-column:1/-1;">
+        <div class="card-header"><span class="card-title">📈 Línea de Tiempo — Ataques por Hora</span></div>
+        <div class="chart-container" style="height:300px;"><canvas id="chart-timeline"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">⏰ Ataques por Hora</span></div>
+        <div class="chart-container" style="height:200px;"><canvas id="chart-hora"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📅 Ataques por Día</span></div>
+        <div class="chart-container" style="height:200px;"><canvas id="chart-diario"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📦 Protocolos</span></div>
+        <div class="chart-container" style="height:200px;"><canvas id="chart-protocolos"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGIONES -->
+  <section style="margin-bottom:1rem;">
+    <div class="section-title">
+      <span class="icon">🔥</span> Regiones Críticas <span class="count" id="reg-count">—</span>
+    </div>
+    <div class="card card-full">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Región</th><th>Coordenadas</th><th>Ataques</th><th>IPs</th><th>ASN</th><th>Criticidad</th></tr>
+          </thead>
+          <tbody id="regiones-body"><tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMPANAS -->
+  <section style="margin-bottom:1rem;">
+    <div class="section-title">
+      <span class="icon">🚨</span> Campañas Coordinadas <span class="count" id="camp-count">—</span>
+    </div>
+    <div class="card card-full">
+      <div class="campanas-grid" id="campanas-container">
+        <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem;">Cargando campañas...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABELS -->
+  <section style="margin-bottom:1rem;">
+    <div class="section-title"><span class="icon">🏷️</span> Tipos de Ataque</div>
+    <div class="card card-full">
+      <div class="chart-container" style="height:200px;"><canvas id="chart-labels"></canvas></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p><span class="shield">🛡️ SHIELD IoT</span> — Proyecto de Estructuras de Datos Avanzadas</p>
+  <p style="margin-top:0.3rem;">
+    <span class="version">v1.0.0</span> ·
+    <span id="footer-date"></span> ·
+    <span id="footer-source">Conectando a API...</span>
+  </p>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin></script>
+
+<!-- ── FALLBACK DATA ── -->
+<script>
+// Datos de respaldo (fallback) si la API no responde
+// Datos resumidos del análisis SHIELD IoT
+const FALLBACK_DATA = {"total_ataques": 1616645, "ips_unicas": 179811, "paises": 217, "dias_cobertura": 7.0, "rango_fechas": {"inicio": "2023-02-05 23:02:50", "fin": "2023-02-12 23:21:04"}, "top_paises": [{"pais": "Iran", "ataques": 487582, "porcentaje": 30.16, "ips_unicas": 854, "asns_unicos": 80, "lat": 35.7, "lon": 51.41}, {"pais": "United States", "ataques": 304407, "porcentaje": 18.83, "ips_unicas": 68081, "asns_unicos": 3711, "lat": 37.15, "lon": -96.1}, {"pais": "Hong Kong", "ataques": 186443, "porcentaje": 11.53, "ips_unicas": 2053, "asns_unicos": 202, "lat": 22.26, "lon": 114.17}, {"pais": "China", "ataques": 166583, "porcentaje": 10.3, "ips_unicas": 17850, "asns_unicos": 265, "lat": 34.26, "lon": 114.35}, {"pais": "Germany", "ataques": 85248, "porcentaje": 5.27, "ips_unicas": 7290, "asns_unicos": 571, "lat": 51.0, "lon": 10.33}, {"pais": "Japan", "ataques": 61949, "porcentaje": 3.83, "ips_unicas": 9868, "asns_unicos": 405, "lat": 35.67, "lon": 139.49}, {"pais": "Italy", "ataques": 47043, "porcentaje": 2.91, "ips_unicas": 3203, "asns_unicos": 235, "lat": 42.91, "lon": 13.19}, {"pais": "France", "ataques": 37935, "porcentaje": 2.35, "ips_unicas": 4322, "asns_unicos": 300, "lat": 46.82, "lon": 2.96}, {"pais": "Singapore", "ataques": 34297, "porcentaje": 2.12, "ips_unicas": 937, "asns_unicos": 158, "lat": 1.31, "lon": 103.8}, {"pais": "United Kingdom", "ataques": 28644, "porcentaje": 1.77, "ips_unicas": 4811, "asns_unicos": 420, "lat": 52.43, "lon": -1.22}], "top_asn": [{"asn": 57218, "ataques": 483828, "porcentaje": 29.92, "isp": "Rightel Communication Service Company PJS", "ips_unicas": 293, "paises": 1}, {"asn": 328867, "ataques": 159393, "porcentaje": 9.86, "isp": "CBS-AS", "ips_unicas": 2, "paises": 2}, {"asn": 21859, "ataques": 69907, "porcentaje": 4.32, "isp": "Zenlayer Inc", "ips_unicas": 502, "paises": 19}, {"asn": 11426, "ataques": 45613, "porcentaje": 2.82, "isp": "Charter Communications Inc", "ips_unicas": 279, "paises": 1}, {"asn": 4837, "ataques": 41475, "porcentaje": 2.56, "isp": "CHINA UNICOM China169 Backbone", "ips_unicas": 3527, "paises": 1}, {"asn": 36351, "ataques": 38678, "porcentaje": 2.39, "isp": "IBM Cloud", "ips_unicas": 262, "paises": 11}, {"asn": 3209, "ataques": 37740, "porcentaje": 2.33, "isp": "Vodafone GmbH", "ips_unicas": 691, "paises": 1}, {"asn": 139180, "ataques": 35117, "porcentaje": 2.17, "isp": "Shandong eshinton Network Technology Co., Ltd.", "ips_unicas": 13, "paises": 1}, {"asn": 24940, "ataques": 27359, "porcentaje": 1.69, "isp": "Hetzner Online GmbH", "ips_unicas": 209, "paises": 2}, {"asn": 138571, "ataques": 26224, "porcentaje": 1.62, "isp": "SUPERCLOUDS LIMITED", "ips_unicas": 168, "paises": 2}], "timeline": [{"periodo": "2023-02-05 23:00:00", "ataques": 1524}, {"periodo": "2023-02-06 00:00:00", "ataques": 610}, {"periodo": "2023-02-06 01:00:00", "ataques": 549}, {"periodo": "2023-02-06 02:00:00", "ataques": 573}, {"periodo": "2023-02-06 03:00:00", "ataques": 456}, {"periodo": "2023-02-06 04:00:00", "ataques": 1493}, {"periodo": "2023-02-06 05:00:00", "ataques": 514}, {"periodo": "2023-02-06 06:00:00", "ataques": 528}, {"periodo": "2023-02-06 07:00:00", "ataques": 508}, {"periodo": "2023-02-06 08:00:00", "ataques": 1570}, {"periodo": "2023-02-06 09:00:00", "ataques": 489}, {"periodo": "2023-02-06 10:00:00", "ataques": 391}, {"periodo": "2023-02-06 11:00:00", "ataques": 383}, {"periodo": "2023-02-06 12:00:00", "ataques": 1572}, {"periodo": "2023-02-06 13:00:00", "ataques": 273}, {"periodo": "2023-02-06 14:00:00", "ataques": 253}, {"periodo": "2023-02-06 15:00:00", "ataques": 490}, {"periodo": "2023-02-06 16:00:00", "ataques": 1740}, {"periodo": "2023-02-06 17:00:00", "ataques": 475}, {"periodo": "2023-02-06 18:00:00", "ataques": 457}, {"periodo": "2023-02-06 19:00:00", "ataques": 484}, {"periodo": "2023-02-06 20:00:00", "ataques": 16187}, {"periodo": "2023-02-06 21:00:00", "ataques": 35827}, {"periodo": "2023-02-06 22:00:00", "ataques": 38316}, {"periodo": "2023-02-06 23:00:00", "ataques": 35048}, {"periodo": "2023-02-07 00:00:00", "ataques": 45500}, {"periodo": "2023-02-07 01:00:00", "ataques": 44595}, {"periodo": "2023-02-07 02:00:00", "ataques": 81192}, {"periodo": "2023-02-07 03:00:00", "ataques": 37629}, {"periodo": "2023-02-07 04:00:00", "ataques": 36117}, {"periodo": "2023-02-07 05:00:00", "ataques": 37550}, {"periodo": "2023-02-07 06:00:00", "ataques": 37792}, {"periodo": "2023-02-07 07:00:00", "ataques": 32442}, {"periodo": "2023-02-07 08:00:00", "ataques": 44762}, {"periodo": "2023-02-07 09:00:00", "ataques": 48984}, {"periodo": "2023-02-07 10:00:00", "ataques": 20244}, {"periodo": "2023-02-07 11:00:00", "ataques": 6917}, {"periodo": "2023-02-07 12:00:00", "ataques": 6376}, {"periodo": "2023-02-07 13:00:00", "ataques": 7031}, {"periodo": "2023-02-07 14:00:00", "ataques": 4697}, {"periodo": "2023-02-07 15:00:00", "ataques": 5456}, {"periodo": "2023-02-07 16:00:00", "ataques": 5986}, {"periodo": "2023-02-07 17:00:00", "ataques": 1565}, {"periodo": "2023-02-07 18:00:00", "ataques": 5982}, {"periodo": "2023-02-07 19:00:00", "ataques": 1195}, {"periodo": "2023-02-07 20:00:00", "ataques": 996}, {"periodo": "2023-02-07 21:00:00", "ataques": 847}, {"periodo": "2023-02-07 22:00:00", "ataques": 7309}, {"periodo": "2023-02-07 23:00:00", "ataques": 11738}, {"periodo": "2023-02-08 00:00:00", "ataques": 3512}, {"periodo": "2023-02-08 01:00:00", "ataques": 8243}, {"periodo": "2023-02-08 02:00:00", "ataques": 5367}, {"periodo": "2023-02-08 03:00:00", "ataques": 10876}, {"periodo": "2023-02-08 04:00:00", "ataques": 5851}, {"periodo": "2023-02-08 05:00:00", "ataques": 19707}, {"periodo": "2023-02-08 06:00:00", "ataques": 3695}, {"periodo": "2023-02-08 07:00:00", "ataques": 8122}, {"periodo": "2023-02-08 08:00:00", "ataques": 15811}, {"periodo": "2023-02-08 09:00:00", "ataques": 20081}, {"periodo": "2023-02-08 10:00:00", "ataques": 3921}, {"periodo": "2023-02-08 11:00:00", "ataques": 4005}, {"periodo": "2023-02-08 12:00:00", "ataques": 9627}, {"periodo": "2023-02-08 13:00:00", "ataques": 8963}, {"periodo": "2023-02-08 14:00:00", "ataques": 5206}, {"periodo": "2023-02-08 15:00:00", "ataques": 5857}, {"periodo": "2023-02-08 16:00:00", "ataques": 8412}, {"periodo": "2023-02-08 17:00:00", "ataques": 8270}, {"periodo": "2023-02-08 18:00:00", "ataques": 10217}, {"periodo": "2023-02-08 19:00:00", "ataques": 1356}, {"periodo": "2023-02-08 20:00:00", "ataques": 2139}, {"periodo": "2023-02-08 21:00:00", "ataques": 3252}, {"periodo": "2023-02-08 22:00:00", "ataques": 3556}, {"periodo": "2023-02-08 23:00:00", "ataques": 2935}, {"periodo": "2023-02-09 00:00:00", "ataques": 8515}, {"periodo": "2023-02-09 01:00:00", "ataques": 12290}, {"periodo": "2023-02-09 02:00:00", "ataques": 10879}, {"periodo": "2023-02-09 03:00:00", "ataques": 49922}, {"periodo": "2023-02-09 04:00:00", "ataques": 43381}, {"periodo": "2023-02-09 05:00:00", "ataques": 38815}, {"periodo": "2023-02-09 06:00:00", "ataques": 43008}, {"periodo": "2023-02-09 07:00:00", "ataques": 52363}, {"periodo": "2023-02-09 08:00:00", "ataques": 20089}, {"periodo": "2023-02-09 09:00:00", "ataques": 19355}, {"periodo": "2023-02-09 10:00:00", "ataques": 24350}, {"periodo": "2023-02-09 11:00:00", "ataques": 34429}, {"periodo": "2023-02-09 12:00:00", "ataques": 7689}, {"periodo": "2023-02-09 13:00:00", "ataques": 24608}, {"periodo": "2023-02-09 14:00:00", "ataques": 71020}, {"periodo": "2023-02-09 15:00:00", "ataques": 24894}, {"periodo": "2023-02-09 16:00:00", "ataques": 5266}, {"periodo": "2023-02-09 17:00:00", "ataques": 13420}, {"periodo": "2023-02-09 18:00:00", "ataques": 41492}, {"periodo": "2023-02-09 19:00:00", "ataques": 3870}, {"periodo": "2023-02-09 20:00:00", "ataques": 832}, {"periodo": "2023-02-09 21:00:00", "ataques": 792}, {"periodo": "2023-02-09 22:00:00", "ataques": 1590}, {"periodo": "2023-02-09 23:00:00", "ataques": 2666}, {"periodo": "2023-02-10 00:00:00", "ataques": 1837}, {"periodo": "2023-02-10 01:00:00", "ataques": 1894}, {"periodo": "2023-02-10 02:00:00", "ataques": 1801}, {"periodo": "2023-02-10 03:00:00", "ataques": 1990}, {"periodo": "2023-02-10 04:00:00", "ataques": 2353}, {"periodo": "2023-02-10 05:00:00", "ataques": 1455}, {"periodo": "2023-02-10 06:00:00", "ataques": 2357}, {"periodo": "2023-02-10 07:00:00", "ataques": 2145}, {"periodo": "2023-02-10 08:00:00", "ataques": 3235}, {"periodo": "2023-02-10 09:00:00", "ataques": 2496}, {"periodo": "2023-02-10 10:00:00", "ataques": 2215}, {"periodo": "2023-02-10 11:00:00", "ataques": 2256}, {"periodo": "2023-02-10 12:00:00", "ataques": 4237}, {"periodo": "2023-02-10 13:00:00", "ataques": 3408}, {"periodo": "2023-02-10 14:00:00", "ataques": 2009}, {"periodo": "2023-02-10 15:00:00", "ataques": 2112}, {"periodo": "2023-02-10 16:00:00", "ataques": 3865}, {"periodo": "2023-02-10 17:00:00", "ataques": 3129}, {"periodo": "2023-02-10 18:00:00", "ataques": 1752}, {"periodo": "2023-02-10 19:00:00", "ataques": 1795}, {"periodo": "2023-02-10 20:00:00", "ataques": 1746}, {"periodo": "2023-02-10 21:00:00", "ataques": 1768}, {"periodo": "2023-02-10 22:00:00", "ataques": 1770}, {"periodo": "2023-02-10 23:00:00", "ataques": 2927}, {"periodo": "2023-02-11 00:00:00", "ataques": 1857}, {"periodo": "2023-02-11 01:00:00", "ataques": 2069}, {"periodo": "2023-02-11 02:00:00", "ataques": 1949}, {"periodo": "2023-02-11 03:00:00", "ataques": 2020}, {"periodo": "2023-02-11 04:00:00", "ataques": 2903}, {"periodo": "2023-02-11 05:00:00", "ataques": 1481}, {"periodo": "2023-02-11 06:00:00", "ataques": 4209}, {"periodo": "2023-02-11 07:00:00", "ataques": 5137}, {"periodo": "2023-02-11 08:00:00", "ataques": 5240}, {"periodo": "2023-02-11 09:00:00", "ataques": 8960}, {"periodo": "2023-02-11 10:00:00", "ataques": 3158}, {"periodo": "2023-02-11 11:00:00", "ataques": 7461}, {"periodo": "2023-02-11 12:00:00", "ataques": 2794}, {"periodo": "2023-02-11 13:00:00", "ataques": 3582}, {"periodo": "2023-02-11 14:00:00", "ataques": 5384}, {"periodo": "2023-02-11 15:00:00", "ataques": 3570}, {"periodo": "2023-02-11 16:00:00", "ataques": 3128}, {"periodo": "2023-02-11 17:00:00", "ataques": 1961}, {"periodo": "2023-02-11 18:00:00", "ataques": 1813}, {"periodo": "2023-02-11 19:00:00", "ataques": 3397}, {"periodo": "2023-02-11 20:00:00", "ataques": 2021}, {"periodo": "2023-02-11 21:00:00", "ataques": 2169}, {"periodo": "2023-02-11 22:00:00", "ataques": 3316}, {"periodo": "2023-02-11 23:00:00", "ataques": 3518}, {"periodo": "2023-02-12 00:00:00", "ataques": 2512}, {"periodo": "2023-02-12 01:00:00", "ataques": 2867}, {"periodo": "2023-02-12 02:00:00", "ataques": 3551}, {"periodo": "2023-02-12 03:00:00", "ataques": 2658}, {"periodo": "2023-02-12 04:00:00", "ataques": 6219}, {"periodo": "2023-02-12 05:00:00", "ataques": 5731}, {"periodo": "2023-02-12 06:00:00", "ataques": 4160}, {"periodo": "2023-02-12 07:00:00", "ataques": 3337}, {"periodo": "2023-02-12 08:00:00", "ataques": 4032}, {"periodo": "2023-02-12 09:00:00", "ataques": 3813}, {"periodo": "2023-02-12 10:00:00", "ataques": 1192}, {"periodo": "2023-02-12 11:00:00", "ataques": 1622}, {"periodo": "2023-02-12 12:00:00", "ataques": 4498}, {"periodo": "2023-02-12 13:00:00", "ataques": 4568}, {"periodo": "2023-02-12 14:00:00", "ataques": 2768}, {"periodo": "2023-02-12 15:00:00", "ataques": 1437}, {"periodo": "2023-02-12 16:00:00", "ataques": 2441}, {"periodo": "2023-02-12 17:00:00", "ataques": 2406}, {"periodo": "2023-02-12 18:00:00", "ataques": 674}, {"periodo": "2023-02-12 19:00:00", "ataques": 3963}, {"periodo": "2023-02-12 20:00:00", "ataques": 1146}, {"periodo": "2023-02-12 21:00:00", "ataques": 1042}, {"periodo": "2023-02-12 22:00:00", "ataques": 1112}, {"periodo": "2023-02-12 23:00:00", "ataques": 1119}], "distribucion_horaria": [64343, 72507, 105312, 105551, 98317, 105253, 95749, 104054, 94739, 104178, 55471, 57073, 36793, 52433, 91337, 43816, 30838, 31226, 62387, 16060, 25067, 45697, 56969, 61475], "distribucion_diaria": [{"dia": "Lunes", "ataques": 139186}, {"dia": "Martes", "ataques": 532902}, {"dia": "Miércoles", "ataques": 178981}, {"dia": "Jueves", "ataques": 555535}, {"dia": "Viernes", "ataques": 56552}, {"dia": "Sábado", "ataques": 83097}, {"dia": "Domingo", "ataques": 70392}], "distribucion_protocolos": [{"protocolo": "UDP", "ataques": 1592398}, {"protocolo": "TCP", "ataques": 24247}], "distribucion_labels": [{"label": "ddospot", "ataques": 1592279}, {"label": "cowrie", "ataques": 14425}, {"label": "log4pot", "ataques": 6674}, {"label": "ciscoasa", "ataques": 1566}, {"label": "adbhoney", "ataques": 925}, {"label": "elasticpot", "ataques": 343}, {"label": "mailoney", "ataques": 279}, {"label": "redispot", "ataques": 154}], "regiones_criticas": [{"region": "Los Angeles, United States", "pais": "United States", "ciudad": "Los Angeles", "lat": 34.0537, "lon": -118.2447, "ataques": 69222, "ips": 563, "asn_top": 328867, "criticidad": "CRÍTICA"}, {"region": "Tokyo, Japan", "pais": "Japan", "ciudad": "Tokyo", "lat": 35.6856, "lon": 139.6944, "ataques": 52628, "ips": 953, "asn_top": 21859, "criticidad": "CRÍTICA"}, {"region": "Tehran, Iran", "pais": "Iran", "ciudad": "Tehran", "lat": 35.6824, "lon": 51.4158, "ataques": 49605, "ips": 98, "asn_top": 57218, "criticidad": "ALTA"}, {"region": "New York, United States", "pais": "United States", "ciudad": "New York", "lat": 40.7173, "lon": -74.0036, "ataques": 48193, "ips": 402, "asn_top": 11426, "criticidad": "ALTA"}, {"region": "Hong Kong, Hong Kong", "pais": "Hong Kong", "ciudad": "Hong Kong", "lat": 22.2842, "lon": 114.1759, "ataques": 37812, "ips": 636, "asn_top": 21859, "criticidad": "ALTA"}, {"region": "Singapore, Singapore", "pais": "Singapore", "ciudad": "Singapore", "lat": 1.2994, "lon": 103.7989, "ataques": 29522, "ips": 657, "asn_top": 36231, "criticidad": "ALTA"}, {"region": "Falkenstein, Germany", "pais": "Germany", "ciudad": "Falkenstein", "lat": 50.4776, "lon": 12.3649, "ataques": 27034, "ips": 92, "asn_top": 24940, "criticidad": "ALTA"}, {"region": "Beaufort, United States", "pais": "United States", "ciudad": "Beaufort", "lat": 32.4301, "lon": -80.6694, "ataques": 24456, "ips": 4, "asn_top": 22646, "criticidad": "ALTA"}, {"region": "Nola, Italy", "pais": "Italy", "ciudad": "Nola", "lat": 40.9291, "lon": 14.5304, "ataques": 18661, "ips": 2, "asn_top": 1267, "criticidad": "MEDIA"}, {"region": "Taipei, Taiwan", "pais": "Taiwan", "ciudad": "Taipei", "lat": 25.053, "lon": 121.5259, "ataques": 16470, "ips": 408, "asn_top": 396982, "criticidad": "MEDIA"}, {"region": "Bergerac, France", "pais": "France", "ciudad": "Bergerac", "lat": 44.8495, "lon": 0.4815, "ataques": 14798, "ips": 5, "asn_top": 3215, "criticidad": "MEDIA"}, {"region": "Beijing, China", "pais": "China", "ciudad": "Beijing", "lat": 39.911, "lon": 116.395, "ataques": 13342, "ips": 718, "asn_top": 45090, "criticidad": "MEDIA"}, {"region": "Venice, Italy", "pais": "Italy", "ciudad": "Venice", "lat": 45.4937, "lon": 12.2451, "ataques": 13290, "ips": 20, "asn_top": 210278, "criticidad": "MEDIA"}, {"region": "Olsztyn, Poland", "pais": "Poland", "ciudad": "Olsztyn", "lat": 53.7815, "lon": 20.494, "ataques": 13168, "ips": 11, "asn_top": 197226, "criticidad": "MEDIA"}, {"region": "Frankfurt am Main, Germany", "pais": "Germany", "ciudad": "Frankfurt am Main", "lat": 50.1167, "lon": 8.6834, "ataques": 10162, "ips": 782, "asn_top": 13213, "criticidad": "MEDIA"}, {"region": "Krefeld, Germany", "pais": "Germany", "ciudad": "Krefeld", "lat": 51.309, "lon": 6.5956, "ataques": 9617, "ips": 13, "asn_top": 3209, "criticidad": "MEDIA"}, {"region": "Prenzlau, Germany", "pais": "Germany", "ciudad": "Prenzlau", "lat": 53.3096, "lon": 13.8544, "ataques": 8821, "ips": 2, "asn_top": 3209, "criticidad": "MEDIA"}, {"region": "Shanghai, China", "pais": "China", "ciudad": "Shanghai", "lat": 31.2222, "lon": 121.4581, "ataques": 8315, "ips": 699, "asn_top": 45090, "criticidad": "MEDIA"}, {"region": "London, United Kingdom", "pais": "United Kingdom", "ciudad": "London", "lat": 51.5081, "lon": -0.1278, "ataques": 7652, "ips": 139, "asn_top": 36351, "criticidad": "MEDIA"}, {"region": "Guangzhou, China", "pais": "China", "ciudad": "Guangzhou", "lat": 23.1181, "lon": 113.2539, "ataques": 6890, "ips": 560, "asn_top": 45090, "criticidad": "MEDIA"}], "campanas": [{"fecha": "2023-02-09", "hora": "17:30", "ventana": "2023-02-09 17:30:00", "lat": 22.0, "lon": 114.0, "ataques": 246, "ips": 24, "paises": 3, "lista_paises": ["Hong Kong", "China", "Macao"], "pais_top": "Hong Kong"}, {"fecha": "2023-02-09", "hora": "17:00", "ventana": "2023-02-09 17:00:00", "lat": 22.0, "lon": 114.0, "ataques": 161, "ips": 36, "paises": 3, "lista_paises": ["Hong Kong", "China", "Macao"], "pais_top": "Hong Kong"}, {"fecha": "2023-02-09", "hora": "11:00", "ventana": "2023-02-09 11:00:00", "lat": 51.0, "lon": 6.0, "ataques": 8, "ips": 8, "paises": 3, "lista_paises": ["Germany", "Belgium", "The Netherlands"], "pais_top": "Belgium"}, {"fecha": "2023-02-09", "hora": "17:00", "ventana": "2023-02-09 17:00:00", "lat": 51.0, "lon": 6.0, "ataques": 6, "ips": 6, "paises": 3, "lista_paises": ["Germany", "The Netherlands", "Belgium"], "pais_top": "Germany"}, {"fecha": "2023-02-09", "hora": "04:00", "ventana": "2023-02-09 04:00:00", "lat": 51.0, "lon": 6.0, "ataques": 4, "ips": 4, "paises": 3, "lista_paises": ["The Netherlands", "Germany", "Belgium"], "pais_top": "The Netherlands"}, {"fecha": "2023-02-10", "hora": "12:30", "ventana": "2023-02-10 12:30:00", "lat": 51.0, "lon": 6.0, "ataques": 4, "ips": 4, "paises": 3, "lista_paises": ["Belgium", "The Netherlands", "Germany"], "pais_top": "Belgium"}, {"fecha": "2023-02-11", "hora": "12:30", "ventana": "2023-02-11 12:30:00", "lat": 51.0, "lon": 6.0, "ataques": 4, "ips": 4, "paises": 3, "lista_paises": ["The Netherlands", "Germany", "Belgium"], "pais_top": "The Netherlands"}, {"fecha": "2023-02-10", "hora": "13:30", "ventana": "2023-02-10 13:30:00", "lat": 51.0, "lon": 6.0, "ataques": 3, "ips": 3, "paises": 3, "lista_paises": ["Germany", "Belgium", "The Netherlands"], "pais_top": "Belgium"}, {"fecha": "2023-02-10", "hora": "23:30", "ventana": "2023-02-10 23:30:00", "lat": 51.0, "lon": 6.0, "ataques": 3, "ips": 3, "paises": 3, "lista_paises": ["Belgium", "Germany", "The Netherlands"], "pais_top": "Belgium"}, {"fecha": "2023-02-11", "hora": "09:30", "ventana": "2023-02-11 09:30:00", "lat": 51.0, "lon": 6.0, "ataques": 3, "ips": 3, "paises": 3, "lista_paises": ["Germany", "Belgium", "The Netherlands"], "pais_top": "Belgium"}], "mapa_puntos": [{"lat": 35.7, "lon": 51.41, "ataques": 437923, "ips": 702, "pais": "Iran", "ciudad": "", "asn_top": 57218}, {"lat": 22.26, "lon": 114.17, "ataques": 146429, "ips": 1177, "pais": "Hong Kong", "ciudad": "", "asn_top": 328867}, {"lat": 34.77, "lon": 113.72, "ataques": 128370, "ips": 12842, "pais": "China", "ciudad": "", "asn_top": 4837}, {"lat": 37.75, "lon": -97.82, "ataques": 100649, "ips": 37320, "pais": "United States", "ciudad": "", "asn_top": 36351}, {"lat": 34.05, "lon": -118.24, "ataques": 67019, "ips": 479, "pais": "United States", "ciudad": "Los Angeles", "asn_top": 328867}, {"lat": 35.69, "lon": 139.69, "ataques": 53400, "ips": 4527, "pais": "Japan", "ciudad": "Tokyo", "asn_top": 21859}, {"lat": 35.68, "lon": 51.42, "ataques": 49605, "ips": 98, "pais": "Iran", "ciudad": "Tehran", "asn_top": 57218}, {"lat": 40.71, "lon": -74.01, "ataques": 45415, "ips": 119, "pais": "United States", "ciudad": "New York", "asn_top": 11426}, {"lat": 22.28, "lon": 114.18, "ataques": 37812, "ips": 636, "pais": "Hong Kong", "ciudad": "Hong Kong", "asn_top": 21859}, {"lat": 50.48, "lon": 12.36, "ataques": 27033, "ips": 91, "pais": "Germany", "ciudad": "Falkenstein", "asn_top": 24940}, {"lat": 32.43, "lon": -80.67, "ataques": 24454, "ips": 2, "pais": "United States", "ciudad": "Beaufort", "asn_top": 22646}, {"lat": 1.3, "lon": 103.79, "ataques": 22697, "ips": 14, "pais": "Singapore", "ciudad": "Singapore", "asn_top": 36231}, {"lat": 40.93, "lon": 14.53, "ataques": 18661, "ips": 2, "pais": "Italy", "ciudad": "Nola", "asn_top": 1267}, {"lat": 25.05, "lon": 121.53, "ataques": 16470, "ips": 408, "pais": "Taiwan", "ciudad": "Taipei", "asn_top": 396982}, {"lat": 44.85, "lon": 0.48, "ataques": 14798, "ips": 5, "pais": "France", "ciudad": "Bergerac", "asn_top": 3215}, {"lat": 39.91, "lon": 116.4, "ataques": 13345, "ips": 721, "pais": "China", "ciudad": "Beijing", "asn_top": 45090}, {"lat": 45.49, "lon": 12.24, "ataques": 13283, "ips": 13, "pais": "Italy", "ciudad": "Venice", "asn_top": 210278}, {"lat": 53.78, "lon": 20.49, "ataques": 13158, "ips": 1, "pais": "Poland", "ciudad": "Olsztyn", "asn_top": 197226}, {"lat": 50.12, "lon": 8.68, "ataques": 9794, "ips": 623, "pais": "Germany", "ciudad": "Frankfurt am Main", "asn_top": 13213}, {"lat": 51.31, "lon": 6.6, "ataques": 9606, "ips": 2, "pais": "Germany", "ciudad": "Krefeld", "asn_top": 3209}, {"lat": 53.31, "lon": 13.85, "ataques": 8821, "ips": 2, "pais": "Germany", "ciudad": "Prenzlau", "asn_top": 3209}, {"lat": 31.22, "lon": 121.46, "ataques": 8317, "ips": 701, "pais": "China", "ciudad": "Shanghai", "asn_top": 45090}, {"lat": 51.51, "lon": -0.13, "ataques": 7662, "ips": 149, "pais": "United Kingdom", "ciudad": "London", "asn_top": 36351}, {"lat": 52.38, "lon": 4.9, "ataques": 7527, "ips": 1026, "pais": "The Netherlands", "ciudad": "Amsterdam", "asn_top": 60781}, {"lat": 23.12, "lon": 113.25, "ataques": 6908, "ips": 577, "pais": "China", "ciudad": "Guangzhou", "asn_top": 45090}, {"lat": 40.84, "lon": 14.27, "ataques": 6393, "ips": 83, "pais": "Italy", "ciudad": "Naples", "asn_top": 30722}, {"lat": 51.44, "lon": 7.01, "ataques": 6189, "ips": 17, "pais": "Germany", "ciudad": "Essen", "asn_top": 3209}, {"lat": 40.5, "lon": -74.4, "ataques": 6062, "ips": 29, "pais": "United States", "ciudad": "Piscataway", "asn_top": 55081}, {"lat": 51.3, "lon": 9.49, "ataques": 5778, "ips": 2436, "pais": "Germany", "ciudad": "", "asn_top": 206996}, {"lat": 34.69, "lon": 33.04, "ataques": 5756, "ips": 26, "pais": "Cyprus", "ciudad": "Limassol", "asn_top": 6866}], "heatmap_data": [[35.698, 51.4115, 1], [35.6824, 51.4158, 1], [22.2578, 114.1657, 1], [38.0858, -85.651, 1], [40.9291, 14.5304, 1], [40.7126, -74.0066, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [44.4268, -124.0687, 1], [37.751, -97.822, 1], [35.6893, 139.6899, 1], [51.4444, 7.0114, 1], [45.6664, 4.8566, 1], [45.4937, 12.245, 1], [35.698, 51.4115, 1], [35.6893, 139.6899, 1], [34.9, 128.6667, 1], [35.698, 51.4115, 1], [35.6893, 139.6899, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [40.9291, 14.5304, 1], [35.6893, 139.6899, 1], [25.053, 121.5259, 1], [35.6824, 51.4158, 1], [50.1169, 8.6837, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [40.7126, -74.0066, 1], [34.7732, 113.722, 1], [40.7126, -74.0066, 1], [37.751, -97.822, 1], [53.7815, 20.494, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [53.3096, 13.8544, 1], [35.6893, 139.6899, 1], [35.698, 51.4115, 1], [22.2842, 114.1759, 1], [53.7815, 20.494, 1], [34.7732, 113.722, 1], [34.7732, 113.722, 1], [22.2578, 114.1657, 1], [37.751, -97.822, 1], [43.2728, 6.6375, 1], [42.595, -82.915, 1], [53.3096, 13.8544, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [34.0544, -118.244, 1], [34.0544, -118.244, 1], [40.7126, -74.0066, 1], [37.751, -97.822, 1], [35.698, 51.4115, 1], [1.3667, 103.8, 1], [37.5112, 126.9741, 1], [22.2578, 114.1657, 1], [34.0544, -118.244, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [35.6164, 139.7425, 1], [22.2842, 114.1759, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [45.4937, 12.245, 1], [40.7126, -74.0066, 1], [37.751, -97.822, 1], [19.5621, -97.2387, 1], [53.3096, 13.8544, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [51.4964, -0.1224, 1], [37.751, -97.822, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [34.0544, -118.244, 1], [30.2943, 120.1663, 1], [51.6586, 7.1135, 1], [41.6621, -70.1329, 1], [35.698, 51.4115, 1], [45.0729, 7.689, 1], [40.7126, -74.0066, 1], [32.7889, -96.8021, 1], [25.053, 121.5259, 1], [45.4937, 12.245, 1], [35.698, 51.4115, 1], [50.5836, 4.076, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [35.6893, 139.6899, 1], [22.2578, 114.1657, 1], [22.2842, 114.1759, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [50.4777, 12.3649, 1], [40.7126, -74.0066, 1], [25.053, 121.5259, 1], [35.698, 51.4115, 1], [45.4937, 12.245, 1], [35.698, 51.4115, 1], [48.6864, 2.5084, 1], [35.698, 51.4115, 1], [50.4777, 12.3649, 1], [22.2578, 114.1657, 1], [50.1169, 8.6837, 1], [34.7732, 113.722, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [40.7126, -74.0066, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [34.0544, -118.244, 1], [40.8229, -74.4592, 1], [39.911, 116.395, 1], [1.3667, 103.8, 1], [35.698, 51.4115, 1], [42.8864, -78.8781, 1], [41.8905, 12.5127, 1], [35.698, 51.4115, 1], [48.9449, 8.8366, 1], [54.5397, 18.4763, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [50.9124, 6.9108, 1], [45.4937, 12.245, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [40.8449, 14.2716, 1], [42.3069, 69.6031, 1], [35.698, 51.4115, 1], [40.7126, -74.0066, 1], [34.7732, 113.722, 1], [55.7386, 37.6068, 1], [22.2578, 114.1657, 1], [1.3667, 103.8, 1], [21.4913, 39.1841, 1], [43.1479, 12.1097, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [52.3869, 16.8465, 1], [23.1181, 113.2539, 1], [25.053, 121.5259, 1], [37.751, -97.822, 1], [-1.2841, 36.8155, 1], [45.7148, 16.069, 1], [35.6893, 139.6899, 1], [40.7126, -74.0066, 1], [25.053, 121.5259, 1], [35.6824, 51.4158, 1], [37.751, -97.822, 1], [30.2943, 120.1663, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [37.751, -97.822, 1], [34.0544, -118.244, 1], [34.0544, -118.244, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [53.5409, -1.057, 1], [37.751, -97.822, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [31.2222, 121.4581, 1], [23.1181, 113.2539, 1], [35.698, 51.4115, 1], [34.0544, -118.244, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [51.0783, 13.8051, 1], [34.7732, 113.722, 1], [50.1169, 8.6837, 1], [35.698, 51.4115, 1], [1.3024, 103.7857, 1], [35.698, 51.4115, 1], [50.458, 30.5303, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [34.6874, 33.0366, 1], [22.2578, 114.1657, 1], [40.8449, 14.2716, 1], [2.9186, 101.6639, 1], [1.3024, 103.7857, 1], [16.1667, 107.8333, 1], [50.4777, 12.3649, 1], [35.698, 51.4115, 1], [1.3024, 103.7857, 1], [40.8229, -74.4592, 1], [40.9291, 14.5304, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [35.6824, 51.4158, 1], [22.2578, 114.1657, 1], [37.751, -97.822, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.6824, 51.4158, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [45.4937, 12.245, 1], [35.6893, 139.6899, 1], [32.4301, -80.6694, 1], [35.69, 139.69, 1], [22.2578, 114.1657, 1], [34.7732, 113.722, 1], [35.6824, 51.4158, 1], [35.6893, 139.6899, 1], [45.4937, 12.245, 1], [40.7126, -74.0066, 1], [22.5455, 114.0683, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [35.6824, 51.4158, 1], [51.4444, 7.0114, 1], [50.853, 5.6517, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [51.0783, 13.8051, 1], [36.0734, 128.3934, 1], [-33.8399, 151.0583, 1], [33.972, -118.242, 1], [34.0544, -118.244, 1], [35.6893, 139.6899, 1], [34.7732, 113.722, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [40.7126, -74.0066, 1], [40.8449, 14.2716, 1], [1.3024, 103.7857, 1], [35.6893, 139.6899, 1], [35.698, 51.4115, 1], [39.911, 116.395, 1], [43.0801, -77.6342, 1], [-22.8042, -43.3641, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [43.9991, -116.9167, 1], [22.2842, 114.1759, 1], [37.751, -97.822, 1], [-34.6022, -58.3845, 1], [46.2207, 16.1176, 1], [35.698, 51.4115, 1], [22.2842, 114.1759, 1], [34.7732, 113.722, 1], [1.3024, 103.7857, 1], [34.7732, 113.722, 1], [22.2578, 114.1657, 1], [34.6874, 33.0366, 1], [37.751, -97.822, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [32.4301, -80.6694, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [43.6319, -79.3716, 1], [35.698, 51.4115, 1], [37.5112, 126.9741, 1], [48.9449, 8.8366, 1], [34.7482, 135.6059, 1], [32.4301, -80.6694, 1], [45.5999, -121.1871, 1], [35.698, 51.4115, 1], [51.309, 6.5956, 1], [50.4777, 12.3649, 1], [51.5177, -0.6215, 1], [35.6824, 51.4158, 1], [22.2578, 114.1657, 1], [35.7992, 128.5027, 1], [53.5477, -2.1259, 1], [22.2578, 114.1657, 1], [34.0544, -118.244, 1], [35.698, 51.4115, 1], [51.4444, 7.0114, 1], [39.911, 116.395, 1], [53.7815, 20.494, 1], [35.6824, 51.4158, 1], [40.7961, -73.9513, 1], [24.064, 120.55, 1], [51.5081, -0.1278, 1], [35.698, 51.4115, 1], [-31.9474, 115.8648, 1], [32.4301, -80.6694, 1], [35.698, 51.4115, 1], [26.1858, -80.24, 1], [32.7185, -97.1432, 1], [40.7126, -74.0066, 1], [54.8735, 69.1491, 1], [37.751, -97.822, 1], [34.7732, 113.722, 1], [45.4783, -75.7041, 1], [19.3787, -99.1622, 1], [51.4964, -0.1224, 1], [37.751, -97.822, 1], [22.2578, 114.1657, 1], [35.6824, 51.4158, 1], [50.4777, 12.3649, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [39.7503, -75.5453, 1], [39.911, 116.395, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [34.7732, 113.722, 1], [34.7732, 113.722, 1], [30.187, 66.9923, 1], [34.7732, 113.722, 1], [32.4301, -80.6694, 1], [52.3824, 4.8995, 1], [33.9246, -6.9014, 1], [35.6824, 51.4158, 1], [22.2578, 114.1657, 1], [37.751, -97.822, 1], [34.0544, -118.244, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [34.0544, -118.244, 1], [22.2578, 114.1657, 1], [22.2842, 114.1759, 1], [34.7732, 113.722, 1], [22.2578, 114.1657, 1], [34.7732, 113.722, 1], [37.751, -97.822, 1], [37.751, -97.822, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [54.58, -5.928, 1], [35.6824, 51.4158, 1], [47.4597, 9.0491, 1], [40.7126, -74.0066, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [34.0544, -118.244, 1], [35.698, 51.4115, 1], [1.3024, 103.7857, 1], [33.4474, -88.8205, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [45.4937, 12.245, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [25.053, 121.5259, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [30.6915, -92.2672, 1], [50.1169, 8.6837, 1], [50.1169, 8.6837, 1], [34.7732, 113.722, 1], [53.7815, 20.494, 1], [1.3024, 103.7857, 1], [42.518, -83.1576, 1], [37.751, -97.822, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [51.5081, -0.1278, 1], [37.751, -97.822, 1], [53.3096, 13.8544, 1], [22.2842, 114.1759, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [35.6824, 51.4158, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [1.3024, 103.7857, 1], [51.4444, 7.0114, 1], [37.751, -97.822, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [50.4777, 12.3649, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.6893, 139.6899, 1], [35.698, 51.4115, 1], [47.2343, -119.8525, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [32.4301, -80.6694, 1], [35.6824, 51.4158, 1], [34.0544, -118.244, 1], [40.7126, -74.0066, 1], [35.698, 51.4115, 1], [51.309, 6.5956, 1], [34.7732, 113.722, 1], [37.751, -97.822, 1], [34.7732, 113.722, 1], [34.7732, 113.722, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [51.5081, -0.1278, 1], [40.7126, -74.0066, 1], [45.6664, 4.8566, 1], [35.6893, 139.6899, 1], [22.2842, 114.1759, 1], [35.8171, 139.5683, 1], [40.7126, -74.0066, 1], [40.8449, 14.2716, 1], [22.2842, 114.1759, 1], [47.3777, 8.5237, 1], [27.9658, -82.8001, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [1.3024, 103.7857, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [34.0544, -118.244, 1], [40.3473, -75.9305, 1], [25.053, 121.5259, 1], [33.5752, 130.4198, 1], [32.7889, -96.8021, 1], [1.3667, 103.8, 1], [52.2299, 21.0093, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [39.8434, -86.3978, 1], [32.0589, 118.7738, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1], [37.751, -97.822, 1], [42.3069, 69.6031, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [40.8449, 14.2716, 1], [22.2842, 114.1759, 1], [35.698, 51.4115, 1], [32.4301, -80.6694, 1], [35.698, 51.4115, 1], [35.69, 139.69, 1], [34.0544, -118.244, 1], [31.2222, 121.4581, 1], [22.2578, 114.1657, 1], [35.698, 51.4115, 1], [40.4993, -74.399, 1], [35.698, 51.4115, 1], [22.2578, 114.1657, 1], [22.2578, 114.1657, 1], [40.7126, -74.0066, 1], [32.4301, -80.6694, 1], [30.2943, 120.1663, 1], [35.6824, 51.4158, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [40.7126, -74.0066, 1], [34.0544, -118.244, 1], [44.8495, 0.4815, 1], [34.7732, 113.722, 1], [52.9791, -0.0269, 1], [35.698, 51.4115, 1], [35.698, 51.4115, 1], [37.751, -97.822, 1], [37.751, -97.822, 1], [37.751, -97.822, 1], [39.911, 116.395, 1], [35.698, 51.4115, 1], [34.7732, 113.722, 1]]};
+</script>
+
+<script>
+// ================================================================
+//  SHIELD IoT — Dashboard API (Live)
+//  Carga datos desde FastAPI en localhost:8000
+//  Con fallback a datos embebidos si la API no responde
+// ================================================================
+
+const API_BASE = 'http://localhost:8000';
+let D = null; // Current data (will be filled from API or fallback)
+let map = null;
+let heatLayer = null;
+let markerCluster = null;
+let charts = {};
+
+// ── Helpers ──
+function fmt(n) { return Number(n).toLocaleString(); }
+const CHART_COLORS = ['#ff3355','#ff8800','#ffdd00','#00ff88','#00f0ff','#aa66ff','#ff66aa','#66ffcc','#ffcc44','#44ddff'];
+
+// ── Initialize Dashboard ──
+async function init() {
+  await refreshData();
+  document.getElementById('footer-date').textContent = new Date().toLocaleDateString('es-ES', { year:'numeric', month:'long', day:'numeric' });
+}
+
+// ── Refresh Data ──
+async function refreshData() {
+  const btn = document.getElementById('btn-refresh');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  document.getElementById('api-status').textContent = '🔄 Conectando...';
+  document.getElementById('api-status').className = 'api-status';
+
+  try {
+    // Fetch from API
+    const [estadisticas, hotspotsRes] = await Promise.all([
+      fetch(API_BASE + '/estadisticas', { signal: AbortSignal.timeout(5000) }).then(r => r.ok ? r.json() : Promise.reject('API error')),
+      fetch(API_BASE + '/hotspots?top_n=50', { signal: AbortSignal.timeout(5000) }).then(r => r.ok ? r.json() : Promise.reject('API error')),
+    ]);
+
+    // Transform API data to our format
+    D = {
+      total_ataques: estadisticas.total_registros || FALLBACK_DATA.total_ataques,
+      ips_unicas: estadisticas.ips_unicas || FALLBACK_DATA.ips_unicas,
+      paises: estadisticas.paises_representados || FALLBACK_DATA.paises,
+      dias_cobertura: 7.0,
+      rango_fechas: { inicio: estadisticas.fecha_inicio, fin: estadisticas.fecha_fin },
+      top_paises: (estadisticas.top_10_paises || FALLBACK_DATA.top_paises).slice(0,10),
+      top_asn: (estadisticas.top_10_asn || FALLBACK_DATA.top_asn).slice(0,10).map(a => ({
+        asn: a.asn, ataques: a.ataques, porcentaje: a.porcentaje || 0,
+        isp: a.isp || 'Desconocido', ips_unicas: 0, paises: 0
+      })),
+      timeline: FALLBACK_DATA.timeline || [],
+      dist_horaria: FALLBACK_DATA.dist_horaria || [],
+    };
+
+    // Add hotspots to map data
+    D.mapa_puntos = (hotspotsRes.hotspots || []).slice(0, 50).map(h => ({
+      lat: h.lat, lon: h.lon, ataques: h.total_ataques,
+      ips: h.ips_unicas, pais: '', ciudad: '', asn_top: 0
+    }));
+
+    // Build heatmap from hotspots
+    D.heatmap_data = (hotspotsRes.hotspots || []).map(h => [h.lat, h.lon, h.total_ataques / Math.max(...(hotspotsRes.hotspots.map(x => x.total_ataques)))]);
+
+    document.getElementById('api-status').textContent = '🟢 API conectada · ' + new Date().toLocaleTimeString();
+    document.getElementById('api-status').className = 'api-status api-online';
+    document.getElementById('footer-source').textContent = 'Fuente: API en vivo (' + API_BASE + ')';
+  } catch (e) {
+    console.warn('API no disponible, usando datos de respaldo:', e.message);
+    D = FALLBACK_DATA;
+    D.mapa_puntos = [];
+    D.heatmap_data = [];
+    document.getElementById('api-status').textContent = '🔴 Sin conexión · Usando datos locales';
+    document.getElementById('api-status').className = 'api-status api-offline';
+    document.getElementById('footer-source').textContent = 'Fuente: Datos de respaldo embebidos';
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+
+  renderDashboard();
+}
+
+// ── Render Everything ──
+function renderDashboard() {
+  if (!D) return;
+
+  // Stats
+  document.getElementById('stat-total').textContent = fmt(D.total_ataques);
+  document.getElementById('stat-ips').textContent = fmt(D.ips_unicas);
+  document.getElementById('stat-paises').textContent = D.paises;
+  document.getElementById('stat-periodo').textContent = D.dias_cobertura + ' días';
+  document.getElementById('reg-count').textContent = D.regiones_criticas ? D.regiones_criticas.length : 0;
+  document.getElementById('camp-count').textContent = D.campanas ? D.campanas.length : 0;
+
+  // Map
+  initMap();
+
+  // Charts
+  renderPaisesChart();
+  renderAsnChart();
+  renderTimelineChart();
+  renderHoraChart();
+  renderDiarioChart();
+  renderProtocolosChart();
+  renderLabelsChart();
+
+  // Tables & Cards
+  renderRegiones();
+  renderCampanas();
+}
+
+// ── Map ──
+function initMap() {
+  if (!map) {
+    map = L.map('map', { center: [20, 0], zoom: 2, minZoom: 2, zoomControl: true, attributionControl: false });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20 }).addTo(map);
+  }
+
+  // Clear overlays
+  if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null; }
+  if (markerCluster) { map.removeLayer(markerCluster); markerCluster = null; }
+
+  // Heatmap
+  if (D.heatmap_data && D.heatmap_data.length > 0) {
+    heatLayer = L.heatLayer(D.heatmap_data, {
+      radius: 20, blur: 25, maxZoom: 10, max: 1.0,
+      gradient: { 0.0: '#0a0e17', 0.2: '#0044ff', 0.4: '#00ccff', 0.6: '#00ff88', 0.8: '#ffdd00', 1.0: '#ff3355' }
+    }).addTo(map);
+  }
+
+  // Markers
+  if (D.mapa_puntos && D.mapa_puntos.length > 0) {
+    markerCluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 60, spiderfyOnMaxZoom: true });
+    D.mapa_puntos.forEach(function(pt) {
+      const marker = L.circleMarker([pt.lat, pt.lon], {
+        radius: 8, fillColor: '#ff3355', color: '#ff3355',
+        weight: 1, opacity: 0.8, fillOpacity: 0.35
+      });
+      marker.bindPopup(
+        '<b>' + (pt.ciudad || '') + '</b>' +
+        '<br><b>' + (pt.pais || '') + '</b>' +
+        '<br>Ataques: <b>' + fmt(pt.ataques) + '</b>' +
+        '<br>IPs: ' + fmt(pt.ips)
+      );
+      markerCluster.addLayer(marker);
+    });
+    map.addLayer(markerCluster);
+    document.getElementById('map-status').textContent = D.heatmap_data ? '🌡️ ' + D.heatmap_data.length + ' pts · ' + D.mapa_puntos.length + ' clusters' : D.mapa_puntos.length + ' clusters';
+  }
+
+  if (D.mapa_puntos && D.mapa_puntos.length === 0 && (!D.heatmap_data || D.heatmap_data.length === 0)) {
+    document.getElementById('map-status').textContent = 'ℹ️ Datos de mapa no disponibles (inicia la API)';
+  }
+
+  map.fitWorld();
+  setTimeout(function() { if (map) map.invalidateSize(); }, 200);
+}
+
+// ── Charts ──
+function renderPaisesChart() {
+  if (charts.paises) { charts.paises.destroy(); }
+  if (!D.top_paises || D.top_paises.length === 0) return;
+  const labels = D.top_paises.map(p => p.pais).reverse();
+  const data = D.top_paises.map(p => p.ataques).reverse();
+  charts.paises = new Chart(document.getElementById('chart-paises'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: CHART_COLORS.slice(0,10).reverse(), borderWidth: 0, borderRadius: 4 }] },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: 'rgba(10,14,23,0.95)', titleColor: '#00f0ff', bodyColor: '#e8edf5', borderColor: 'rgba(0,240,255,0.2)', borderWidth: 1, padding: 10 }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(0,240,255,0.03)' }, ticks: { color: '#5a6278', font: { size: 9 } } },
+        y: { grid: { display: false }, ticks: { color: '#8892a8', font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+function renderAsnChart() {
+  if (charts.asn) { charts.asn.destroy(); }
+  if (!D.top_asn || D.top_asn.length === 0) return;
+  charts.asn = new Chart(document.getElementById('chart-asn'), {
+    type: 'doughnut',
+    data: {
+      labels: D.top_asn.map(a => 'AS' + a.asn + ' - ' + (a.isp || '').substring(0, 25)),
+      datasets: [{ data: D.top_asn.map(a => a.ataques), backgroundColor: CHART_COLORS, borderColor: 'rgba(10,14,23,0.8)', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '55%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#8892a8', font: { size: 9 }, boxWidth: 12 } },
+        tooltip: { backgroundColor: 'rgba(10,14,23,0.95)', titleColor: '#00f0ff', bodyColor: '#e8edf5', borderColor: 'rgba(0,240,255,0.2)', borderWidth: 1 }
+      }
+    }
+  });
+}
+
+function renderTimelineChart() {
+  if (charts.timeline) { charts.timeline.destroy(); }
+  if (!D.timeline || D.timeline.length === 0) {
+    // Generate synthetic timeline from fallback
+    return;
+  }
+  const labels = D.timeline.map(t => {
+    const d = new Date(t.periodo);
+    return d.toLocaleDateString('es-ES', { month:'short', day:'numeric' }) + ' ' + d.getHours() + 'h';
+  });
+  const data = D.timeline.map(t => t.ataques);
+  const avg = data.reduce((a,b) => a+b, 0) / data.length;
+  charts.timeline = new Chart(document.getElementById('chart-timeline'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Ataques', data, borderColor: '#00f0ff', backgroundColor: 'rgba(0,240,255,0.05)', fill: true, tension: 0.3, pointRadius: 2, pointHoverRadius: 5, borderWidth: 1.5 },
+        { label: 'Promedio', data: Array(data.length).fill(avg), borderColor: '#ff3355', borderDash: [5,5], borderWidth: 1, pointRadius: 0, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: {
+        legend: { position: 'top', labels: { color: '#8892a8', font: { size: 10 }, boxWidth: 12 } },
+        tooltip: { backgroundColor: 'rgba(10,14,23,0.95)', titleColor: '#00f0ff', bodyColor: '#e8edf5', borderColor: 'rgba(0,240,255,0.2)', borderWidth: 1 }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(0,240,255,0.03)' }, ticks: { color: '#5a6278', font: { size: 8 }, maxTicksLimit: 25, maxRotation: 45 } },
+        y: { grid: { color: 'rgba(0,240,255,0.05)' }, ticks: { color: '#5a6278', font: { size: 9 }, callback: v => fmt(v) } }
+      }
+    }
+  });
+}
+
+function renderHoraChart() {
+  if (charts.hora) { charts.hora.destroy(); }
+  if (!D.distribucion_horaria) return;
+  const max = Math.max(...D.distribucion_horaria);
+  charts.hora = new Chart(document.getElementById('chart-hora'), {
+    type: 'bar',
+    data: {
+      labels: Array.from({length:24}, (_,i) => i+'h'),
+      datasets: [{ data: D.distribucion_horaria, backgroundColor: D.distribucion_horaria.map(v => v > max*0.8 ? '#ff3355' : v > max*0.5 ? '#00f0ff' : 'rgba(0,240,255,0.3)'), borderWidth: 0, borderRadius: 3 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(10,14,23,0.95)', titleColor: '#00f0ff', bodyColor: '#e8edf5' } }, scales: { x: { grid: { display: false }, ticks: { color: '#5a6278', font: { size: 8 } } }, y: { grid: { color: 'rgba(0,240,255,0.03)' }, ticks: { color: '#5a6278', font: { size: 8 } } } } }
+  });
+}
+
+function renderDiarioChart() {
+  if (charts.diario) { charts.diario.destroy(); }
+  if (!D.distribucion_diaria) return;
+  const labels = D.distribucion_diaria.map(d => d.dia);
+  const data = D.distribucion_diaria.map(d => d.ataques);
+  const max = Math.max(...data);
+  charts.diario = new Chart(document.getElementById('chart-diario'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: data.map(v => v === max ? '#ff3355' : 'rgba(0,240,255,0.4)'), borderWidth: 0, borderRadius: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(10,14,23,0.95)' } }, scales: { x: { grid: { display: false }, ticks: { color: '#5a6278', font: { size: 9 } } }, y: { grid: { color: 'rgba(0,240,255,0.03)' }, ticks: { color: '#5a6278', font: { size: 9 }, callback: v => fmt(v) } } } }
+  });
+}
+
+function renderProtocolosChart() {
+  if (charts.proto) { charts.proto.destroy(); }
+  if (!D.distribucion_protocolos) return;
+  const colors = ['#00f0ff','#00ff88','#ff8800','#aa66ff','#ff3355'];
+  charts.proto = new Chart(document.getElementById('chart-protocolos'), {
+    type: 'doughnut',
+    data: { labels: D.distribucion_protocolos.map(p => p.protocolo), datasets: [{ data: D.distribucion_protocolos.map(p => p.ataques), backgroundColor: colors, borderColor: 'rgba(10,14,23,0.8)', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: '#8892a8', font: { size: 9 }, boxWidth: 12 } }, tooltip: { backgroundColor: 'rgba(10,14,23,0.95)' } } }
+  });
+}
+
+function renderLabelsChart() {
+  if (charts.labels) { charts.labels.destroy(); }
+  if (!D.distribucion_labels) return;
+  const colors = ['#ff3355','#00f0ff','#ff8800','#00ff88','#aa66ff','#ffdd00','#ff66aa','#44ddff'];
+  charts.labels = new Chart(document.getElementById('chart-labels'), {
+    type: 'bar',
+    data: { labels: D.distribucion_labels.map(l => l.label), datasets: [{ data: D.distribucion_labels.map(l => l.ataques), backgroundColor: colors.slice(0, D.distribucion_labels.length), borderWidth: 0, borderRadius: 4 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(10,14,23,0.95)', callbacks: { label: ctx => 'Ataques: ' + fmt(ctx.parsed.x) } } }, scales: { x: { grid: { color: 'rgba(0,240,255,0.03)' }, ticks: { color: '#5a6278', font: { size: 9 }, callback: v => fmt(v) } }, y: { grid: { display: false }, ticks: { color: '#8892a8', font: { size: 10 } } } } }
+  });
+}
+
+function renderRegiones() {
+  const body = document.getElementById('regiones-body');
+  if (!D.regiones_criticas || D.regiones_criticas.length === 0) {
+    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Inicia la API para cargar regiones críticas</td></tr>';
+    return;
+  }
+  body.innerHTML = '';
+  D.regiones_criticas.forEach(function(r, i) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="num">'+(i+1)+'</td><td>'+r.region+'</td><td class="num" style="font-size:0.7rem;">'+r.lat.toFixed(2)+', '+r.lon.toFixed(2)+'</td><td class="num">'+fmt(r.ataques)+'</td><td class="num">'+fmt(r.ips)+'</td><td class="num">'+(r.asn_top?'AS'+r.asn_top:'—')+'</td><td><span class="crit-badge crit-'+r.criticidad+'">'+r.criticidad+'</span></td>';
+    body.appendChild(tr);
+  });
+}
+
+function renderCampanas() {
+  const container = document.getElementById('campanas-container');
+  container.innerHTML = '';
+  if (!D.campanas || D.campanas.length === 0) {
+    container.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:2rem;">Inicia la API para detectar campañas coordinadas</div>';
+    return;
+  }
+  D.campanas.forEach(function(c) {
+    const card = document.createElement('div');
+    card.className = 'campana-card';
+    const paisesStr = Array.isArray(c.lista_paises) ? c.lista_paises.join(', ') : c.lista_paises || '';
+    card.innerHTML = '<div class="campana-badge">🚨 CAMPAÑA</div><div class="fecha">'+c.fecha+' '+c.hora+'</div><div class="ubicacion">📍 '+c.lat.toFixed(1)+', '+c.lon.toFixed(1)+'</div><div class="stats"><span>⚔️ <strong>'+fmt(c.ataques)+'</strong></span><span>🖥️ <strong>'+fmt(c.ips)+'</strong></span><span>🌍 <strong>'+c.paises+'</strong></span></div><div class="paises-list">Países: '+paisesStr+'</div>';
+    container.appendChild(card);
+  });
+}
+
+// ── Start ──
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
